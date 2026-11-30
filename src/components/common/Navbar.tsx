@@ -3,325 +3,250 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { useRouter } from 'next/navigation';
 import { useCart } from '../../hooks/useCart';
 import { useWishlist } from '../../hooks/useWishlist';
-import { FaSearch, FaShoppingCart, FaHeart, FaBars, FaUser, FaStore, FaTools, FaShippingFast, FaRecycle, FaExchangeAlt } from 'react-icons/fa';
-import { IoClose } from 'react-icons/io5';
+import { FiSearch, FiShoppingBag, FiHeart, FiUser, FiMenu, FiX, FiChevronRight } from 'react-icons/fi';
 import CategoryScroll from './CategoryScroll';
 
 interface NavbarProps {
   onCategorySelect?: (categoryId: string | null) => void;
 }
 
+const NAV_LINKS = [
+  { href: '/', label: 'Shop' },
+  { href: '/refurbished', label: 'Refurbished' },
+  { href: '/trade-in', label: 'Sell Your Device' },
+  { href: '/repairs/book', label: 'Repairs' },
+  { href: '/track-order', label: 'Track Order' },
+];
+
+const MOBILE_LINKS = [
+  { href: '/', label: 'Shop all' },
+  { href: '/refurbished', label: 'Refurbished & used' },
+  { href: '/trade-in', label: 'Sell your device' },
+  { href: '/repairs/book', label: 'Book a repair' },
+  { href: '/repairs/track', label: 'Track a repair' },
+  { href: '/track-order', label: 'Track an order' },
+  { href: '/wishlist', label: 'Wishlist' },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({ onCategorySelect }) => {
-  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user } = useAuth();
+  const { getTotalItems, openCart } = useCart();
+  const { wishlist } = useWishlist();
+  const totalItems = getTotalItems();
+  const wishlistCount = wishlist.length;
   const accountLabel = user ? user.name.trim().split(/\s+/)[0] : 'Sign in';
-  
-  // Safe hooks with error handling
-  let totalItems = 0;
-  let wishlistCount = 0;
-  let openCart = () => {};
-  
-  try {
-    const cart = useCart();
-    totalItems = cart.getTotalItems();
-    openCart = cart.openCart;
-  } catch (error) {
-    // CartProvider not available, use defaults
-    console.warn('Navbar: CartProvider not found');
-  }
-  
-  try {
-    const wishlist = useWishlist();
-    wishlistCount = wishlist.wishlist.length;
-  } catch (error) {
-    // WishlistProvider not available, use defaults
-    console.warn('Navbar: WishlistProvider not found');
-  }
 
   const router = useRouter();
+  const pathname = usePathname();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (isSearchOpen && searchInputRef.current) {
-      searchInputRef.current.focus();
-    }
+    if (isSearchOpen) searchInputRef.current?.focus();
   }, [isSearchOpen]);
 
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-      setIsSearchOpen(false);
-      setSearchQuery('');
-    }
+    const q = searchQuery.trim();
+    if (!q) return;
+    router.push(`/search?q=${encodeURIComponent(q)}`);
+    setIsSearchOpen(false);
+    setIsMobileMenuOpen(false);
+    setSearchQuery('');
   };
+
+  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname?.startsWith(href));
 
   return (
     <>
-      <nav className="bg-white shadow-sm">
+      {/* Announcement bar */}
+      <div className="bg-ink text-white">
+        <div className="container mx-auto px-4 h-9 flex items-center justify-center gap-6 text-[11px] sm:text-xs tracking-wide">
+          <span>Free standard UK delivery on orders over £50</span>
+          <span className="hidden md:inline text-white/30">|</span>
+          <Link href="/trade-in" className="hidden md:inline hover:underline underline-offset-4">
+            Sell your old device for cash or shop credit
+          </Link>
+          <span className="hidden lg:inline text-white/30">|</span>
+          <Link href="/repairs/track" className="hidden lg:inline hover:underline underline-offset-4">
+            Track your repair online
+          </Link>
+        </div>
+      </div>
+
+      <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-black/[0.06]">
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Logo */}
-            <Link href="/" className="flex items-center space-x-3 group flex-shrink-0">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-200 group-hover:shadow-blue-300 transition-shadow">
-                <FaStore className="text-white text-lg" />
-              </div>
-              <span className="text-2xl font-bold tracking-tight hidden sm:inline">
-                <span className="text-blue-600">Fix</span>
-                <span className="text-gray-900">Today</span>
-              </span>
+          <div className="flex items-center h-16 md:h-[72px] gap-6">
+            {/* Mobile menu */}
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="lg:hidden -ml-2 p-2 text-ink"
+              aria-label="Open menu"
+            >
+              <FiMenu className="text-[22px]" />
+            </button>
+
+            {/* Wordmark */}
+            <Link href="/" className="flex items-baseline gap-1 shrink-0" aria-label="FixToday home">
+              <span className="text-[19px] md:text-[21px] font-semibold tracking-[0.18em] text-ink">FIXTODAY</span>
+              <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-brass" />
             </Link>
 
-            {/* Desktop Search */}
-            <div className="hidden md:flex flex-1 max-w-2xl mx-4 lg:mx-8">
-              <form onSubmit={handleSearch} className="w-full">
-                <div className="relative group">
-                  <input
-                    type="text"
-                    placeholder="Search for products, brands, and more..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full px-5 py-2.5 pl-12 bg-gray-100 border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all group-hover:bg-white text-gray-700"
-                  />
-                  <FaSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 group-hover:text-blue-500 transition-colors" />
-                </div>
-              </form>
+            {/* Primary links */}
+            <div className="hidden lg:flex items-center gap-7 ml-6">
+              {NAV_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`relative text-[13.5px] font-medium transition-colors py-2 ${
+                    isActive(link.href) ? 'text-ink' : 'text-zinc-500 hover:text-ink'
+                  }`}
+                >
+                  {link.label}
+                  {isActive(link.href) && <span className="absolute left-0 right-0 -bottom-[22px] h-[2px] bg-ink" />}
+                </Link>
+              ))}
             </div>
 
+            {/* Search (desktop) */}
+            <form onSubmit={handleSearch} className="hidden md:block flex-1 max-w-md ml-auto">
+              <label className="relative block">
+                <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
+                <input
+                  type="search"
+                  placeholder="Search phones, laptops, accessories"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full h-10 pl-11 pr-4 rounded-full bg-zinc-100/80 text-sm text-ink placeholder:text-zinc-400 border border-transparent focus:bg-white focus:border-zinc-300 focus:outline-none transition"
+                />
+              </label>
+            </form>
+
             {/* Actions */}
-            <div className="flex items-center space-x-1 md:space-x-2 flex-shrink-0">
-              {/* Mobile Search Toggle */}
+            <div className="flex items-center gap-1 ml-auto md:ml-0">
               <button
-                onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="md:hidden p-2.5 hover:bg-gray-100 rounded-full transition-colors relative"
+                onClick={() => setIsSearchOpen((v) => !v)}
+                className="md:hidden p-2.5 text-ink"
                 aria-label="Search"
               >
-                <FaSearch className="text-gray-600" />
+                <FiSearch className="text-[20px]" />
               </button>
 
-              {/* Refurbished - Desktop */}
-              <Link
-                href="/refurbished"
-                className="hidden lg:flex items-center space-x-2 px-3 py-2 hover:bg-gray-100 rounded-full transition-colors group"
-              >
-                <FaRecycle className="text-gray-600 group-hover:text-emerald-600 transition-colors" />
-                <span className="text-sm font-medium text-gray-700 group-hover:text-emerald-600 transition-colors">Refurbished</span>
+              <Link href="/account" className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-full text-ink hover:bg-zinc-100 transition">
+                <FiUser className="text-[19px]" />
+                <span className="hidden xl:inline text-[13px] font-medium">{accountLabel}</span>
               </Link>
 
-              {/* Repairs - Desktop */}
-              <Link
-                href="/repairs/track"
-                className="hidden lg:flex items-center space-x-2 px-3 py-2 hover:bg-gray-100 rounded-full transition-colors group"
-              >
-                <FaTools className="text-gray-600 group-hover:text-blue-600 transition-colors" />
-                <span className="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition-colors">Repairs</span>
-              </Link>
-
-              {/* User Account - Desktop */}
-              <Link
-                href="/account"
-                className="hidden lg:flex items-center space-x-2 px-3 py-2 hover:bg-gray-100 rounded-full transition-colors group"
-              >
-                <FaUser className="text-gray-600 group-hover:text-blue-600 transition-colors" />
-                <span className="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition-colors">{accountLabel}</span>
-              </Link>
-
-              {/* Wishlist */}
-              <Link
-                href="/wishlist"
-                className="relative p-2.5 hover:bg-gray-100 rounded-full transition-colors group"
-                aria-label="Wishlist"
-              >
-                <FaHeart className="text-gray-600 group-hover:text-red-500 transition-colors" />
+              <Link href="/wishlist" className="relative p-2.5 rounded-full text-ink hover:bg-zinc-100 transition" aria-label="Wishlist">
+                <FiHeart className="text-[19px]" />
                 {wishlistCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-500 text-white text-[10px] font-bold flex items-center justify-center rounded-full shadow-lg">
+                  <span className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-ink text-white text-[10px] font-semibold flex items-center justify-center">
                     {wishlistCount}
                   </span>
                 )}
               </Link>
 
-              {/* Cart */}
-              <button
-                onClick={openCart}
-                className="relative p-2.5 hover:bg-gray-100 rounded-full transition-colors group"
-                aria-label="Cart"
-              >
-                <FaShoppingCart className="text-gray-600 group-hover:text-blue-600 transition-colors" />
+              <button onClick={openCart} className="relative p-2.5 rounded-full text-ink hover:bg-zinc-100 transition" aria-label="Basket">
+                <FiShoppingBag className="text-[19px]" />
                 {totalItems > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center rounded-full shadow-lg">
+                  <span className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-brass text-white text-[10px] font-semibold flex items-center justify-center">
                     {totalItems}
                   </span>
                 )}
               </button>
-
-              {/* Mobile Menu Toggle */}
-              <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="md:hidden p-2.5 hover:bg-gray-100 rounded-full transition-colors ml-1"
-                aria-label="Menu"
-              >
-                {isMobileMenuOpen ? (
-                  <IoClose className="text-gray-600 text-2xl" />
-                ) : (
-                  <FaBars className="text-gray-600" />
-                )}
-              </button>
             </div>
           </div>
 
-          {/* Mobile Search */}
+          {/* Search (mobile) */}
           {isSearchOpen && (
-            <div className="md:hidden pb-4 animate-slideDown">
-              <form onSubmit={handleSearch}>
-                <div className="relative">
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    placeholder="Search for products..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full px-5 py-3 pl-12 bg-gray-100 border-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all text-gray-700"
-                  />
-                  <FaSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                </div>
-              </form>
-            </div>
+            <form onSubmit={handleSearch} className="md:hidden pb-3 animate-slideDown">
+              <label className="relative block">
+                <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  placeholder="Search products"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full h-11 pl-11 pr-4 rounded-full bg-zinc-100 text-sm text-ink focus:outline-none focus:ring-1 focus:ring-zinc-300"
+                />
+              </label>
+            </form>
           )}
         </div>
 
-        {/* Category Scroll Bar */}
         <CategoryScroll onCategorySelect={onCategorySelect} />
       </nav>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile drawer */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-black/50 animate-fadeIn md:hidden" onClick={() => setIsMobileMenuOpen(false)} />
+        <div className="fixed inset-0 z-50 bg-black/40 animate-fadeIn lg:hidden" onClick={() => setIsMobileMenuOpen(false)} />
       )}
-
-      {/* Mobile Menu */}
-      <div className={`fixed top-0 left-0 h-full w-80 bg-white z-50 transform transition-transform duration-300 ease-in-out md:hidden overflow-y-auto ${
-        isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}>
-        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="text-2xl font-bold" onClick={() => setIsMobileMenuOpen(false)}>
-              <span className="text-blue-600">Fix</span>
-              <span className="text-gray-900">Today</span>
-            </Link>
-            <button
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            >
-              <IoClose className="text-2xl" />
-            </button>
-          </div>
-        </div>
-        
-        <div className="p-6 space-y-4">
-          {/* Mobile Search */}
-          <div className="mb-4">
-            <form onSubmit={(e) => {
-              handleSearch(e);
-              setIsMobileMenuOpen(false);
-            }}>
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Search products..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-4 py-2.5 pl-10 bg-gray-100 border-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
-                />
-                <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-              </div>
-            </form>
-          </div>
-
-          <Link 
-            href="/account" 
-            className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-xl transition-colors"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            <FaUser className="text-gray-600" />
-            <span className="font-medium">{user ? 'My Account' : 'Sign in'}</span>
-          </Link>
-
-          <Link
-            href="/repairs/book"
-            className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-xl transition-colors"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            <FaTools className="text-gray-600" />
-            <span className="font-medium">Book a Repair</span>
-          </Link>
-
-          <Link
-            href="/repairs/track"
-            className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-xl transition-colors"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            <FaTools className="text-gray-600" />
-            <span className="font-medium">Track a Repair</span>
-          </Link>
-
-          <Link
-            href="/refurbished"
-            className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-xl transition-colors"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            <FaRecycle className="text-gray-600" />
-            <span className="font-medium">Refurbished &amp; Used</span>
-          </Link>
-
-          <Link
-            href="/trade-in"
-            className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-xl transition-colors"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            <FaExchangeAlt className="text-gray-600" />
-            <span className="font-medium">Sell Your Device</span>
-          </Link>
-
-          <Link
-            href="/track-order"
-            className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-xl transition-colors"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            <FaShippingFast className="text-gray-600" />
-            <span className="font-medium">Track an Order</span>
-          </Link>
-          
-          <Link 
-            href="/wishlist" 
-            className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-xl transition-colors"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            <FaHeart className="text-gray-600" />
-            <span className="font-medium">Wishlist ({wishlistCount})</span>
-          </Link>
-          
-          <button 
-            onClick={() => {
-              openCart();
-              setIsMobileMenuOpen(false);
-            }} 
-            className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-xl transition-colors w-full text-left"
-          >
-            <FaShoppingCart className="text-gray-600" />
-            <span className="font-medium">Cart ({totalItems})</span>
+      <aside
+        className={`fixed top-0 left-0 h-full w-[86%] max-w-sm bg-white z-50 lg:hidden flex flex-col transition-transform duration-300 ease-out ${
+          isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+        aria-hidden={!isMobileMenuOpen}
+      >
+        <div className="flex items-center justify-between h-16 px-5 border-b border-zinc-100">
+          <span className="text-lg font-semibold tracking-[0.18em]">FIXTODAY</span>
+          <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 -mr-2" aria-label="Close menu">
+            <FiX className="text-[22px]" />
           </button>
-
-          <div className="pt-4 border-t border-gray-100">
-            <p className="text-xs text-gray-400">© 2024 FixToday. All rights reserved.</p>
-          </div>
         </div>
-      </div>
+
+        <form onSubmit={handleSearch} className="px-5 pt-5">
+          <label className="relative block">
+            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <input
+              type="search"
+              placeholder="Search products"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full h-11 pl-11 pr-4 rounded-full bg-zinc-100 text-sm focus:outline-none"
+            />
+          </label>
+        </form>
+
+        <nav className="flex-1 overflow-y-auto px-2 py-4">
+          {MOBILE_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-between px-3 py-3.5 text-[15px] font-medium text-ink rounded-lg hover:bg-zinc-50"
+            >
+              <span>
+                {link.label}
+                {link.href === '/wishlist' && wishlistCount > 0 ? ` (${wishlistCount})` : ''}
+              </span>
+              <FiChevronRight className="text-zinc-400" />
+            </Link>
+          ))}
+        </nav>
+
+        <div className="p-5 border-t border-zinc-100 space-y-3">
+          <Link
+            href="/account"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center justify-center gap-2 h-11 rounded-full border border-zinc-300 text-sm font-medium"
+          >
+            <FiUser /> {user ? 'My account' : 'Sign in'}
+          </Link>
+          <button
+            onClick={() => { openCart(); setIsMobileMenuOpen(false); }}
+            className="flex items-center justify-center gap-2 w-full h-11 rounded-full bg-ink text-white text-sm font-medium"
+          >
+            <FiShoppingBag /> Basket ({totalItems})
+          </button>
+        </div>
+      </aside>
     </>
   );
 };

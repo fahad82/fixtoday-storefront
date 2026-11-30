@@ -8,14 +8,14 @@ import { useCart } from '@/hooks/useCart';
 import { useWishlist } from '@/hooks/useWishlist';
 import { Product } from '@/types';
 import { 
-  FaStar, FaStarHalfAlt, FaHeart, FaRegHeart, FaMinus, FaPlus, 
-  FaShoppingCart, FaTruck, FaUndo, FaShieldAlt, FaShareAlt, 
+  FaHeart, FaRegHeart, FaMinus, FaPlus, 
+  FaShoppingCart, FaUndo, FaShieldAlt, FaShareAlt, 
   FaChevronRight, FaExclamationTriangle, FaCheckCircle, 
   FaArrowRight, FaBolt, FaAward, FaClock, FaGem, 
-  FaShippingFast, FaHeadset, FaThumbsUp, FaInfoCircle,
+  FaShippingFast, FaInfoCircle,
   FaExpand, FaCompress
 } from 'react-icons/fa';
-import { FiZoomIn, FiCheck } from 'react-icons/fi';
+import { FiZoomIn } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, FreeMode, Thumbs } from 'swiper/modules';
@@ -70,7 +70,7 @@ export default function ProductDetailClient({
   const [thumbsSwiper, setThumbsSwiper] = useState<any>(null);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState<'description' | 'specifications' | 'reviews' | 'shipping'>('description');
+  const [activeTab, setActiveTab] = useState<'description' | 'specifications' | 'shipping'>('description');
   const [copiedLink, setCopiedLink] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
@@ -172,8 +172,7 @@ export default function ProductDetailClient({
       // Options are identified by id; imported options without an id use their SKU.
       const variantKey = selectedVariant?.id != null && selectedVariant.id !== '' ? String(selectedVariant.id) : selectedVariant?.sku || undefined;
       await addToCart(itemToAdd, quantity, selectedOptions, variantKey);
-      toast.success(`${quantity} item(s) added to cart!`, {
-        icon: '🛒',
+      toast.success(quantity > 1 ? `${quantity} items added to your basket` : 'Added to your basket', {
         duration: 3000,
       });
     } catch (err) {
@@ -218,13 +217,11 @@ export default function ProductDetailClient({
   };
 
   const isWishlisted = isInWishlist(initialProduct.id);
-  const ratingScore = 4.8;
-  const totalReviews = 142;
-
+  const warrantyMonths = initialProduct.warranty_months ?? (initialProduct.condition && initialProduct.condition !== 'new' ? 12 : null);
   const premiumFeatures = [
-    { icon: FaShippingFast, label: 'Free Express Shipping', desc: '2-3 business days' },
-    { icon: FaUndo, label: '30-Day Returns', desc: 'Hassle-free returns' },
-    { icon: FaShieldAlt, label: '2-Year Warranty', desc: 'Full coverage' },
+    { icon: FaShippingFast, label: 'Free UK delivery', desc: 'On orders over £50' },
+    { icon: FaUndo, label: 'Easy returns', desc: 'Simple, no-fuss returns' },
+    { icon: FaShieldAlt, label: warrantyMonths ? `${warrantyMonths}-month warranty` : 'Manufacturer warranty', desc: 'Peace of mind' },
   ];
 
 const formatPrice = (price: number) => {
@@ -292,7 +289,7 @@ const formatPrice = (price: number) => {
                 <button
                   onClick={handleAddToCart}
                   disabled={pricingAndStock.isOutOfStock || isAddingToCart}
-                  className="px-6 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold rounded-lg hover:shadow-lg transform transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-6 py-2 bg-ink text-white text-sm font-semibold rounded-lg hover:shadow-lg transform transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isAddingToCart ? 'Adding...' : 'Add to Cart'}
                 </button>
@@ -319,7 +316,7 @@ const formatPrice = (price: number) => {
         </nav>
 
         {/* Main Product Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 bg-white rounded-2xl p-6 border border-gray-100">
           
           {/* Gallery Column */}
           <div className="space-y-4">
@@ -354,21 +351,19 @@ const formatPrice = (price: number) => {
               {/* Badges */}
               <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
                 {pricingAndStock.hasSale && pricingAndStock.discount > 0 && (
-                  <div className="px-3 py-1 bg-gradient-to-r from-rose-500 to-amber-500 text-white text-[10px] font-bold rounded-full shadow-lg flex items-center space-x-1">
-                    <FaBolt className="text-[10px]" />
+                  <div className="px-2 py-1 bg-ink text-white text-[10px] font-semibold tracking-[0.12em] rounded flex items-center">
                     <span>SAVE {pricingAndStock.discount}%</span>
                   </div>
                 )}
                 {initialProduct.featured && (
-                  <div className="px-3 py-1 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[10px] font-semibold rounded-full shadow-lg flex items-center space-x-1">
-                    <FaAward className="text-[10px]" />
-                    <span>PREMIUM</span>
+                  <div className="px-2 py-1 bg-brass text-white text-[10px] font-semibold tracking-[0.12em] rounded flex items-center">
+                    <span>FEATURED</span>
                   </div>
                 )}
                 {pricingAndStock.isLowStock && !pricingAndStock.isOutOfStock && (
-                  <div className="px-3 py-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] font-semibold rounded-full shadow-lg flex items-center space-x-1">
+                  <div className="px-2 py-1 bg-white text-ink border border-gray-200 text-[10px] font-semibold uppercase tracking-[0.12em] rounded flex items-center space-x-1">
                     <FaClock className="text-[10px]" />
-                    <span>Only {pricingAndStock.stock} Left</span>
+                    <span>Only {pricingAndStock.stock} left</span>
                   </div>
                 )}
               </div>
@@ -476,28 +471,9 @@ const formatPrice = (price: number) => {
               </p>
             )}
 
-            {/* Rating */}
-            <div className="flex items-center space-x-2 text-sm pb-2 border-b border-gray-100">
-              <div className="flex items-center space-x-0.5 text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <FaStar key={i} className="text-xs" />
-                ))}
-              </div>
-              <span className="font-semibold text-gray-800 text-sm">{ratingScore}</span>
-              <span className="text-gray-300">•</span>
-              <button onClick={() => setActiveTab('reviews')} className="text-blue-600 hover:underline text-xs font-medium">
-                {totalReviews} reviews
-              </button>
-              <span className="text-gray-300">•</span>
-              <div className="flex items-center space-x-1 text-emerald-600">
-                <FaThumbsUp className="text-[10px]" />
-                <span className="text-[10px] font-medium">98%</span>
-              </div>
-            </div>
-
             {/* Pricing */}
             <div className="flex items-baseline space-x-3">
-              <span className="text-2xl sm:text-3xl font-extrabold text-gray-900">
+              <span className="text-2xl sm:text-3xl font-semibold text-gray-900">
                 {formatPrice(pricingAndStock.currentPrice)}
               </span>
               {pricingAndStock.hasSale && (
@@ -604,7 +580,7 @@ const formatPrice = (price: number) => {
                         ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
                         : isAddingToCart
                         ? 'bg-blue-400 text-white cursor-wait'
-                        : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:shadow-lg hover:scale-[1.02] text-white'
+                        : 'bg-ink hover:shadow-lg hover:scale-[1.02] text-white'
                     }`}
                   >
                     <FaShoppingCart className="text-sm" />
@@ -633,18 +609,6 @@ const formatPrice = (price: number) => {
                 </div>
               </div>
 
-              {/* Guaranteed Delivery */}
-              <div className="flex items-center space-x-2 text-[10px] text-emerald-600 bg-emerald-50/80 px-3 py-1.5 rounded-lg border border-emerald-200">
-                <FaCheckCircle className="text-emerald-500 text-xs" />
-                <span className="font-medium">Delivery by</span>
-                <span className="font-bold">
-                  {new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { 
-                    weekday: 'short', 
-                    month: 'short', 
-                    day: 'numeric' 
-                  })}
-                </span>
-              </div>
             </div>
 
             {/* Premium Features Grid */}
@@ -664,13 +628,12 @@ const formatPrice = (price: number) => {
         </div>
 
         {/* Detail Tabs */}
-        <div className="mt-8 bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+        <div className="mt-8 bg-white rounded-2xl p-6 border border-gray-100">
           <div className="flex border-b border-gray-200 gap-6 overflow-x-auto scrollbar-none mb-6">
             {[
               { id: 'description', label: 'Description', icon: FaInfoCircle },
               { id: 'specifications', label: 'Specifications', icon: FaGem },
-              { id: 'reviews', label: `Reviews (${totalReviews})`, icon: FaStar },
-              { id: 'shipping', label: 'Shipping', icon: FaShippingFast },
+              { id: 'shipping', label: 'Delivery & returns', icon: FaShippingFast },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -689,44 +652,13 @@ const formatPrice = (price: number) => {
 
           {activeTab === 'description' && (
             <div className="text-sm text-gray-600 leading-relaxed">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="max-w-3xl">
                 <div>
-                  <h3 className="text-base font-bold text-gray-900 mb-2">Product Overview</h3>
-                  <p className="text-sm">
+                  <h3 className="text-base font-semibold text-ink mb-2">Product overview</h3>
+                  <p className="text-sm whitespace-pre-line">
                     {initialProduct.description || 'No detailed description provided for this item yet.'}
                   </p>
-                  <div className="mt-4 space-y-1.5">
-                    <div className="flex items-center space-x-2 text-sm">
-                      <FaCheckCircle className="text-emerald-500 text-xs" />
-                      <span>Premium quality materials</span>
-                    </div>
-                    <div className="flex items-center space-x-2 text-sm">
-                      <FaCheckCircle className="text-emerald-500 text-xs" />
-                      <span>Expert craftsmanship</span>
-                    </div>
-                    <div className="flex items-center space-x-2 text-sm">
-                      <FaCheckCircle className="text-emerald-500 text-xs" />
-                      <span>Satisfaction guarantee</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-blue-50 rounded-xl p-4 border border-blue-100">
-                  <h4 className="font-bold text-gray-900 text-sm mb-2">Why Choose This?</h4>
-                  <ul className="space-y-1.5">
-                    <li className="flex items-start space-x-2 text-sm">
-                      <FaBolt className="text-blue-600 mt-0.5 text-xs" />
-                      <span>Innovative design</span>
-                    </li>
-                    <li className="flex items-start space-x-2 text-sm">
-                      <FaAward className="text-blue-600 mt-0.5 text-xs" />
-                      <span>Trusted worldwide</span>
-                    </li>
-                    <li className="flex items-start space-x-2 text-sm">
-                      <FaGem className="text-blue-600 mt-0.5 text-xs" />
-                      <span>Premium materials</span>
-                    </li>
-                  </ul>
-                </div>
+</div>
               </div>
             </div>
           )}
@@ -749,97 +681,19 @@ const formatPrice = (price: number) => {
             </div>
           )}
 
-          {activeTab === 'reviews' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-bold text-gray-900">Customer Reviews</h3>
-                  <p className="text-sm text-gray-500">Based on {totalReviews} reviews</p>
-                </div>
-                <button className="px-4 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm rounded-lg font-medium hover:shadow-lg transition-all">
-                  Write Review
-                </button>
-              </div>
-              <div className="space-y-3">
-                {[1, 2].map((i) => (
-                  <div key={i} className="border border-gray-100 rounded-xl p-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold text-xs">
-                          JD
-                        </div>
-                        <div>
-                          <p className="font-semibold text-gray-900 text-sm">John Doe</p>
-                          <div className="flex items-center space-x-0.5 text-amber-400">
-                            {[...Array(5)].map((_, j) => (
-                              <FaStar key={j} className="text-[8px]" />
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                      <span className="text-xs text-gray-400">2 days ago</span>
-                    </div>
-                    <p className="mt-1 text-sm text-gray-600">Amazing product! Highly recommend!</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {activeTab === 'shipping' && (
-            <div className="space-y-3 text-sm text-gray-600">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <div className="p-1.5 bg-blue-100 rounded-lg">
-                      <FaShippingFast className="text-blue-600 text-base" />
-                    </div>
-                    <h4 className="font-bold text-gray-900 text-sm">Shipping</h4>
-                  </div>
-                  <ul className="space-y-1 text-sm">
-                    <li className="flex items-start space-x-2">
-                      <FiCheck className="text-emerald-500 mt-0.5 text-xs" />
-                      <span>Free express shipping</span>
-                    </li>
-                    <li className="flex items-start space-x-2">
-                      <FiCheck className="text-emerald-500 mt-0.5 text-xs" />
-                      <span>2-3 business days</span>
-                    </li>
-                    <li className="flex items-start space-x-2">
-                      <FiCheck className="text-emerald-500 mt-0.5 text-xs" />
-                      <span>Real-time tracking</span>
-                    </li>
-                  </ul>
-                </div>
-                <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <div className="p-1.5 bg-emerald-100 rounded-lg">
-                      <FaUndo className="text-emerald-600 text-base" />
-                    </div>
-                    <h4 className="font-bold text-gray-900 text-sm">Returns</h4>
-                  </div>
-                  <ul className="space-y-1 text-sm">
-                    <li className="flex items-start space-x-2">
-                      <FiCheck className="text-emerald-500 mt-0.5 text-xs" />
-                      <span>30-day returns</span>
-                    </li>
-                    <li className="flex items-start space-x-2">
-                      <FiCheck className="text-emerald-500 mt-0.5 text-xs" />
-                      <span>Full refund or exchange</span>
-                    </li>
-                    <li className="flex items-start space-x-2">
-                      <FiCheck className="text-emerald-500 mt-0.5 text-xs" />
-                      <span>Free return shipping</span>
-                    </li>
-                  </ul>
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-gray-600">
+              <div>
+                <h4 className="font-semibold text-ink text-sm mb-2">Delivery</h4>
+                <p>Free standard UK delivery on orders over £50. You can choose express delivery at checkout.</p>
               </div>
-              <div className="bg-blue-50 rounded-xl p-3 border border-blue-100 flex items-start space-x-2">
-                <FaShieldAlt className="text-blue-600 text-base mt-0.5" />
-                <div>
-                  <p className="font-semibold text-gray-900 text-sm">2-Year Warranty</p>
-                  <p className="text-sm text-gray-600">Comprehensive warranty for peace of mind.</p>
-                </div>
+              <div>
+                <h4 className="font-semibold text-ink text-sm mb-2">Returns</h4>
+                <p>Changed your mind? Get in touch and we will arrange a return. See our <Link href="/faqs" className="underline underline-offset-2">FAQs</Link> for details.</p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-ink text-sm mb-2">Warranty</h4>
+                <p>{warrantyMonths ? `This item comes with a ${warrantyMonths}-month FixToday warranty.` : 'This item is covered by the manufacturer warranty.'}</p>
               </div>
             </div>
           )}
@@ -850,10 +704,9 @@ const formatPrice = (price: number) => {
           <div className="mt-10">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">You May Also Like</h2>
-                <p className="text-sm text-gray-500">Customers who bought this also bought these</p>
+                <h2 className="text-xl font-semibold tracking-tight text-ink">You may also like</h2>
               </div>
-              <Link href="/products" className="text-blue-600 hover:text-blue-700 font-medium text-sm flex items-center space-x-1">
+              <Link href="/" className="text-ink hover:underline underline-offset-4 font-medium text-sm flex items-center space-x-1">
                 <span>View All</span>
                 <FaArrowRight className="text-[10px]" />
               </Link>

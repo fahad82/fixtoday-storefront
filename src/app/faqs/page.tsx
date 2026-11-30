@@ -191,7 +191,7 @@ export default function FAQPage() {
 
       <main className="min-h-screen bg-gray-50">
         {/* Hero Section */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600">
+        <div className="bg-ink">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
             <nav className="flex items-center space-x-2 text-xs text-blue-100 mb-4">
               <Link href="/" className="hover:text-white transition-colors">
@@ -274,7 +274,7 @@ export default function FAQPage() {
           </div>
 
           {/* Contact CTA */}
-          <div className="mt-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-6 sm:p-8">
+          <div className="mt-10 bg-ink rounded-2xl p-6 sm:p-8">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center space-x-4">
                 <div className="p-3 bg-white/15 rounded-2xl backdrop-blur-sm">

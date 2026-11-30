@@ -5,17 +5,11 @@ import React, { useState, memo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { useCart } from '../../hooks/useCart';
 import { useWishlist } from '../../hooks/useWishlist';
 import { Product } from '../../types';
 import { ConditionBadge } from './ConditionBadge';
-import { 
-  FaHeart, FaRegHeart, FaStar, FaStarHalfAlt, 
-  FaShoppingCart, FaBolt, FaCheckCircle,
-  FaClock, FaTruck
-} from 'react-icons/fa';
-import { IoMdCheckmark } from 'react-icons/io';
+import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop';
@@ -35,7 +29,6 @@ export const ProductCard = memo(({
   const { isInWishlist, toggleWishlist } = useWishlist();
   const [isAddingToCart, setIsAddingToCart] = useState<boolean>(false);
   const [imageError, setImageError] = useState<boolean>(false);
-  const [isHovered, setIsHovered] = useState<boolean>(false);
 
   const isWishlisted = isInWishlist(product.id);
   const hasSale = product.sale_price !== null && Number(product.sale_price) < Number(product.base_price);
@@ -44,8 +37,6 @@ export const ProductCard = memo(({
   const isOutOfStock = product.status === 'out_of_stock' || !inStock;
   const isLowStock = inStock && Number(product.stock_quantity) <= 5;
 
-  const rating = 4.5;
-  const reviewCount = Math.floor(Math.random() * 200) + 50;
 
   const imageUrl = product.main_image && !imageError ? product.main_image : FALLBACK_IMAGE;
 
@@ -64,10 +55,7 @@ export const ProductCard = memo(({
     setIsAddingToCart(true);
     try {
       await addToCart(product);
-      toast.success(`${product.name} added to cart!`, {
-        icon: '🛒',
-        duration: 3000,
-      });
+      toast.success(`${product.name} added to your basket`, { duration: 3000 });
     } catch (error) {
       toast.error('Failed to add to cart. Please try again.');
     } finally {
@@ -80,15 +68,9 @@ export const ProductCard = memo(({
     e.stopPropagation();
     toggleWishlist(product);
     if (!isWishlisted) {
-      toast.success(`${product.name} added to wishlist!`, {
-        icon: '❤️',
-        duration: 2000,
-      });
+      toast.success('Saved to your wishlist', { duration: 2000 });
     } else {
-      toast.success(`${product.name} removed from wishlist!`, {
-        icon: '💔',
-        duration: 2000,
-      });
+      toast.success('Removed from your wishlist', { duration: 2000 });
     }
   };
 
@@ -99,25 +81,6 @@ const formatPrice = (price: number): string => {
     minimumFractionDigits: 2,
   }).format(price);
 };
-
-  const renderStars = (rating: number): React.ReactNode => {
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 >= 0.5;
-    const stars = [];
-
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(<FaStar key={`star-${i}`} className="text-yellow-400" />);
-    }
-    if (hasHalfStar) {
-      stars.push(<FaStarHalfAlt key="half-star" className="text-yellow-400" />);
-    }
-    const emptyStars = 5 - stars.length;
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(<FaStar key={`empty-star-${i}`} className="text-gray-200" />);
-    }
-
-    return stars;
-  };
 
   // Compact variant
   if (variant === 'compact') {
@@ -138,7 +101,7 @@ const formatPrice = (price: number): string => {
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-gray-900 truncate">{product.name}</p>
             <div className="flex items-center space-x-2 mt-1">
-              <span className="text-sm font-bold text-blue-600">
+              <span className="text-sm font-semibold text-ink">
                 {formatPrice(Number(product.sale_price) || Number(product.base_price) || 0)}
               </span>
               {hasSale && (
@@ -155,9 +118,9 @@ const formatPrice = (price: number): string => {
             aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
           >
             {isWishlisted ? (
-              <FaHeart className="text-red-500 text-lg" />
+              <FaHeart className="text-ink text-lg" />
             ) : (
-              <FaRegHeart className="text-gray-400 hover:text-red-500 text-lg" />
+              <FaRegHeart className="text-gray-400 hover:text-ink text-lg" />
             )}
           </button>
         </div>
@@ -168,7 +131,7 @@ const formatPrice = (price: number): string => {
   // Featured variant
   if (variant === 'featured') {
     return (
-      <div className="group bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100 relative">
+      <div className="group bg-white rounded-xl overflow-hidden border border-gray-100 relative">
         <Link href={`/product/${product.slug}`} className="block relative aspect-[4/3] overflow-hidden bg-gray-50">
           <Image
             src={imageUrl}
@@ -202,9 +165,9 @@ const formatPrice = (price: number): string => {
           aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
         >
           {isWishlisted ? (
-            <FaHeart className="text-red-500 text-lg" />
+            <FaHeart className="text-ink text-lg" />
           ) : (
-            <FaRegHeart className="text-gray-600 hover:text-red-500 text-lg" />
+            <FaRegHeart className="text-gray-600 hover:text-ink text-lg" />
           )}
         </button>
       </div>
@@ -213,201 +176,106 @@ const formatPrice = (price: number): string => {
 
   // Default/Grid variant
   return (
-    <motion.div 
-      className="group bg-white rounded-2xl overflow-hidden transition-all duration-300 border border-gray-100/50 hover:shadow-xl hover:border-blue-200 relative"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      whileHover={{ y: -4 }}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-    >
-      {/* Image Container */}
-      <Link href={`/product/${product.slug}`} className="block relative aspect-square overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="group relative flex flex-col bg-white">
+      {/* Image */}
+      <Link
+        href={`/product/${product.slug}`}
+        className="relative block aspect-square overflow-hidden rounded-xl bg-canvas"
+      >
         <Image
           src={imageUrl}
           alt={product.name}
           fill
-          className={`object-contain transition-transform duration-700 ${
-            isHovered ? 'scale-110' : 'scale-100'
-          }`}
+          className="object-contain p-6 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
           onError={() => setImageError(true)}
           unoptimized={imageUrl.startsWith('data:')}
           priority={priority}
         />
-        
-        {/* Quick Action Overlay */}
-        <motion.div 
-          className={`absolute inset-0 bg-black/5 transition-opacity duration-300 ${
-            isHovered ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
 
-        {/* Badges */}
-        <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5 z-10">
+        {/* Labels */}
+        <div className="absolute top-3 left-3 z-10 flex flex-col items-start gap-1.5">
           <ConditionBadge product={product} />
           {hasSale && discount > 0 && (
-            <motion.div
-              initial={{ x: -20, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              className="px-3 py-1.5 bg-gradient-to-r from-red-500 to-orange-500 text-white text-xs font-bold rounded-full shadow-lg flex items-center space-x-1"
-            >
-              <FaBolt className="text-[10px]" />
-              <span>{discount}% OFF</span>
-            </motion.div>
-          )}
-          {isLowStock && !isOutOfStock && (
-            <motion.div
-              initial={{ x: -20, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.1 }}
-              className="px-3 py-1.5 bg-amber-500 text-white text-[10px] font-semibold rounded-full shadow-lg flex items-center space-x-1"
-            >
-              <FaClock className="text-[10px]" />
-              <span>Low Stock</span>
-            </motion.div>
-          )}
-          {product.featured && (
-            <motion.div
-              initial={{ x: -20, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              className="px-3 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[10px] font-semibold rounded-full shadow-lg flex items-center space-x-1"
-            >
-              <FaCheckCircle className="text-[10px]" />
-              <span>Featured</span>
-            </motion.div>
+            <span className="px-2 py-1 bg-ink text-white text-[10px] font-semibold uppercase tracking-[0.12em] rounded">
+              Save {discount}%
+            </span>
           )}
         </div>
 
-        {/* In Stock Badge */}
-        {!isOutOfStock && (
-          <div className="absolute top-3 right-3 z-10 px-2.5 py-1 bg-green-500/90 text-white text-[10px] font-medium rounded-full shadow-lg flex items-center space-x-1 backdrop-blur-sm">
-            <IoMdCheckmark className="text-xs" />
-            <span>In Stock</span>
-          </div>
-        )}
-
-        {/* Out of Stock Overlay */}
         {isOutOfStock && (
-          <div className="absolute inset-0 z-10 bg-black/40 backdrop-blur-sm flex items-center justify-center">
-            <motion.span 
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="px-6 py-3 bg-white/95 text-gray-800 font-bold text-sm rounded-xl shadow-lg"
-            >
-              Out of Stock
-            </motion.span>
+          <div className="absolute inset-0 z-10 bg-white/60 flex items-center justify-center">
+            <span className="px-3 py-1.5 bg-white text-ink text-[11px] font-semibold uppercase tracking-[0.14em] rounded border border-gray-200">
+              Sold out
+            </span>
           </div>
         )}
 
-        {/* Wishlist Button - Always Visible */}
-        <button
-          onClick={handleToggleWishlist}
-          className={`absolute top-3 right-3 z-20 p-2.5 rounded-full shadow-lg transition-all duration-300 ${
-            isWishlisted 
-              ? 'bg-red-500 text-white hover:bg-red-600' 
-              : 'bg-white/90 hover:bg-white text-gray-600 hover:text-red-500 backdrop-blur-sm'
-          }`}
-          aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-        >
-          {isWishlisted ? (
-            <FaHeart className="text-sm" />
-          ) : (
-            <FaRegHeart className="text-sm" />
-          )}
-        </button>
-
-        {/* Hover Add to Cart Button */}
-        <motion.div 
-          className={`absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/70 via-black/30 to-transparent transition-all duration-300 ${
-            isHovered && !isOutOfStock ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-          }`}
-        >
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={handleAddToCart}
-            disabled={isOutOfStock || isAddingToCart}
-            className={`w-full py-2.5 rounded-xl font-medium transition-all flex items-center justify-center space-x-2 text-sm ${
-              isOutOfStock
-                ? 'bg-gray-400/80 text-gray-200 cursor-not-allowed'
-                : isAddingToCart
-                ? 'bg-blue-400/80 text-white cursor-wait'
-                : 'bg-white/95 text-blue-600 hover:bg-white backdrop-blur-sm shadow-lg'
-            }`}
-          >
-            <FaShoppingCart className="text-sm" />
-            <span>
-              {isOutOfStock ? 'Out of Stock' : isAddingToCart ? 'Adding...' : 'Add to Cart'}
-            </span>
-          </motion.button>
-        </motion.div>
+        {/* Quick add (desktop hover) */}
+        {!isOutOfStock && (
+          <div className="absolute inset-x-3 bottom-3 z-10 hidden md:block translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            <button
+              onClick={handleAddToCart}
+              disabled={isAddingToCart}
+              className="w-full py-2.5 rounded-lg bg-ink text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-black transition-colors disabled:opacity-70"
+            >
+              {isAddingToCart ? 'Adding…' : product.has_variants ? 'Choose options' : 'Add to basket'}
+            </button>
+          </div>
+        )}
       </Link>
 
-      {/* Product Info */}
-      <div className="p-4 space-y-2">
-        {/* Brand */}
+      {/* Wishlist */}
+      <button
+        onClick={handleToggleWishlist}
+        className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-gray-500 hover:text-ink border border-gray-100 transition-colors"
+        aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+      >
+        {isWishlisted ? <FaHeart className="text-sm text-ink" /> : <FaRegHeart className="text-sm" />}
+      </button>
+
+      {/* Details */}
+      <div className="pt-4 flex flex-col flex-1">
         {product.brand_name && (
-          <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
+          <p className="text-[11px] text-gray-500 font-medium uppercase tracking-[0.14em]">
             {product.brand_name}
           </p>
         )}
-
-        {/* Product Name */}
-        <Link href={`/product/${product.slug}`}>
-          <h3 className="font-semibold text-gray-900 hover:text-blue-600 transition-colors line-clamp-2 text-sm leading-relaxed">
+        <Link href={`/product/${product.slug}`} className="mt-1">
+          <h3 className="text-[15px] font-medium text-ink leading-snug line-clamp-2 group-hover:underline underline-offset-4 decoration-gray-300">
             {product.name}
           </h3>
         </Link>
 
-        {/* Rating */}
-        <div className="flex items-center space-x-1.5">
-          <div className="flex text-[10px]">{renderStars(rating)}</div>
-          <span className="text-xs font-medium text-gray-600">{rating}</span>
-          <span className="text-xs text-gray-400">({reviewCount})</span>
-        </div>
-
-        {/* Price */}
-        <div className="flex items-center justify-between pt-1">
-          <div className="flex items-center space-x-2">
-            <span className="text-lg font-bold text-blue-600">
-              {formatPrice(Number(product.sale_price) || Number(product.base_price) || 0)}
+        <div className="mt-2 flex items-baseline gap-2">
+          <span className="text-base font-semibold text-ink">
+            {formatPrice(Number(product.sale_price) || Number(product.base_price) || 0)}
+          </span>
+          {hasSale && (
+            <span className="text-sm text-gray-400 line-through">
+              {formatPrice(Number(product.base_price) || 0)}
             </span>
-            {hasSale && (
-              <span className="text-sm text-gray-400 line-through">
-                {formatPrice(Number(product.base_price) || 0)}
-              </span>
-            )}
-          </div>
-          
-          {/* Free Shipping Badge */}
-          <div className="flex items-center space-x-1 text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-            <FaTruck className="text-[10px]" />
-            <span>Free Ship</span>
-          </div>
+          )}
         </div>
 
-        {/* Mobile Add to Cart Button */}
+        {isLowStock && !isOutOfStock && (
+          <p className="mt-1 text-xs text-brass font-medium">Only {Number(product.stock_quantity)} left</p>
+        )}
+
+        {/* Mobile add */}
         <button
           onClick={handleAddToCart}
           disabled={isOutOfStock || isAddingToCart}
-          className={`w-full md:hidden py-2.5 rounded-xl font-medium transition-all flex items-center justify-center space-x-2 text-sm mt-2 ${
+          className={`md:hidden mt-3 w-full py-2.5 rounded-lg text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
             isOutOfStock
-              ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-              : isAddingToCart
-              ? 'bg-blue-400 text-white cursor-wait'
-              : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:shadow-lg active:scale-95'
+              ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+              : 'border border-ink text-ink active:bg-ink active:text-white'
           }`}
         >
-          <FaShoppingCart className="text-sm" />
-          <span>
-            {isOutOfStock ? 'Out of Stock' : isAddingToCart ? 'Adding...' : 'Add to Cart'}
-          </span>
+          {isOutOfStock ? 'Sold out' : isAddingToCart ? 'Adding…' : product.has_variants ? 'Choose options' : 'Add to basket'}
         </button>
       </div>
-    </motion.div>
+    </div>
   );
 });
 

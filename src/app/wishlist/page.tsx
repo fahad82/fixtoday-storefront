@@ -40,8 +40,7 @@ export default function WishlistPage() {
     setIsAdding(product.id);
     try {
       await addToCart(product);
-      toast.success(`${product.name} added to cart!`, {
-        icon: '🛒',
+      toast.success(`${product.name} added to your basket`, {
         duration: 3000,
       });
     } catch (error) {
@@ -109,7 +108,7 @@ export default function WishlistPage() {
             </p>
             <Link
               href="/"
-              className="inline-flex items-center space-x-2 px-8 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-medium hover:shadow-xl hover:shadow-blue-200 transition-all transform hover:scale-105"
+              className="inline-flex items-center space-x-2 px-8 py-3.5 bg-ink text-white rounded-xl font-medium hover:shadow-xl transition-all transform hover:scale-105"
             >
               <FaArrowLeft className="text-sm" />
               <span>Start Shopping</span>
@@ -130,10 +129,10 @@ export default function WishlistPage() {
       <div className="min-h-screen bg-white">
         <main className="container mx-auto px-4 pt-[120px] pb-16">
           {/* Header Section */}
-          <div className="bg-gradient-to-r from-blue-50 via-white to-indigo-50 rounded-3xl p-6 md:p-8 mb-8 border border-gray-100">
+          <div className="bg-gradient-to-r from-blue-50 via-white to-indigo-50 rounded-2xl p-6 md:p-8 mb-8 border border-gray-100">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div className="flex items-start md:items-center space-x-4">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-red-500 to-pink-500 flex items-center justify-center shadow-lg shadow-red-200">
+                <div className="w-14 h-14 rounded-2xl bg-red-600 flex items-center justify-center shadow-lg shadow-red-200">
                   <FaHeart className="text-white text-2xl" />
                 </div>
                 <div>
@@ -171,7 +170,7 @@ export default function WishlistPage() {
                 )}
                 <Link
                   href="/"
-                  className="flex items-center space-x-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:shadow-lg hover:shadow-blue-200 transition-all text-sm font-medium"
+                  className="flex items-center space-x-2 px-5 py-2.5 bg-ink text-white rounded-xl hover:shadow-lg transition-all text-sm font-medium"
                 >
                   <FaArrowLeft className="text-xs" />
                   <span>Continue Shopping</span>
@@ -251,7 +250,7 @@ export default function WishlistPage() {
                     <button
                       onClick={() => handleAddToCart(product)}
                       disabled={isAdding === item.id}
-                      className="absolute bottom-4 right-4 z-20 p-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50 disabled:cursor-wait transform hover:scale-105"
+                      className="absolute bottom-4 right-4 z-20 p-3 bg-ink text-white rounded-xl shadow-lg hover:shadow-xl transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50 disabled:cursor-wait transform hover:scale-105"
                       aria-label="Add to cart"
                     >
                       {isAdding === item.id ? (

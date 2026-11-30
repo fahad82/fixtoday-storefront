@@ -1,6 +1,7 @@
 // app/checkout/page.tsx
 'use client';
 
+import { FiShoppingBag } from 'react-icons/fi';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -144,19 +145,19 @@ export default function CheckoutPage() {
   }, []);
 
   if (!isReady) {
-    return <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100" aria-busy="true" />;
+    return <div className="min-h-screen bg-canvas" aria-busy="true" />;
   }
 
   if (cartItems.length === 0) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
         <div className="text-center bg-white rounded-2xl shadow-xl p-8 max-w-md mx-4">
           <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <span className="text-5xl">🛒</span>
+            <FiShoppingBag className="text-4xl text-gray-400" strokeWidth={1.25} />
           </div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
           <p className="text-gray-600 mb-6">Add some items to your cart before checking out</p>
-          <Link href="/" className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all">
+          <Link href="/" className="inline-flex items-center gap-2 px-6 py-3 bg-ink text-white rounded-xl font-semibold hover:shadow-lg transition-all">
             <FaArrowLeft className="w-4 h-4" />
             Continue Shopping
           </Link>
@@ -166,7 +167,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-canvas">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -202,7 +203,7 @@ export default function CheckoutPage() {
                       <div className="flex flex-col items-center">
                         <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-base transition-all ${
                           step >= stepItem.number 
-                            ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-200' 
+                            ? 'bg-ink text-white shadow-lg' 
                             : 'bg-gray-100 text-gray-500'
                         }`}>
                           {step > stepItem.number ? <FaCheckCircle className="w-5 h-5" /> : stepItem.number}
@@ -211,7 +212,7 @@ export default function CheckoutPage() {
                       </div>
                       {index < 2 && (
                         <div className={`flex-1 h-0.5 mx-4 transition-all ${
-                          step > stepItem.number ? 'bg-gradient-to-r from-blue-600 to-indigo-600' : 'bg-gray-200'
+                          step > stepItem.number ? 'bg-ink' : 'bg-gray-200'
                         }`} />
                       )}
                     </div>
@@ -427,7 +428,7 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={() => handleNextStep(2)}
-                      className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold text-base hover:shadow-lg hover:scale-[1.02] transition-all"
+                      className="w-full py-3 bg-ink text-white rounded-xl font-semibold text-base hover:shadow-lg hover:scale-[1.02] transition-all"
                     >
                       Continue to Delivery →
                     </button>
@@ -505,7 +506,7 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={() => handleNextStep(3)}
-                      className="flex-1 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all"
+                      className="flex-1 py-3 bg-ink text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all"
                     >
                       Continue to Payment →
                     </button>
@@ -559,7 +560,7 @@ export default function CheckoutPage() {
                     <button
                       type="submit"
                       disabled={isProcessing}
-                      className="flex-1 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold text-base hover:shadow-lg hover:scale-[1.02] transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="flex-1 py-3 bg-ink text-white rounded-xl font-semibold text-base hover:shadow-lg hover:scale-[1.02] transition-all disabled:opacity-70 disabled:cursor-not-allowed"
                     >
                       {isProcessing ? (
                         <div className="flex items-center justify-center gap-2">
@@ -593,7 +594,7 @@ export default function CheckoutPage() {
               <div className="space-y-4 max-h-96 overflow-y-auto mb-6 pr-2 scrollbar-thin">
                 {cartItems.map((item) => (
                   <div key={item.id} className="flex gap-4 pb-4 border-b border-gray-100">
-                    <div className="relative w-20 h-20 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl overflow-hidden flex-shrink-0 shadow-inner">
+                    <div className="relative w-20 h-20 bg-canvas rounded-xl overflow-hidden flex-shrink-0 shadow-inner">
                       {item.image ? (
                         <Image
                           src={item.image}
@@ -604,7 +605,7 @@ export default function CheckoutPage() {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <span className="text-3xl">📱</span>
+                          <FiShoppingBag className="text-2xl text-gray-300" />
                         </div>
                       )}
                     </div>
@@ -667,7 +668,7 @@ export default function CheckoutPage() {
                 
                 <div className="flex justify-between items-center">
                   <span className="text-lg font-bold text-gray-900">Total</span>
-                  <span className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                  <span className="text-2xl font-bold bg-ink bg-clip-text text-transparent">
                     £{formatPrice(total)}
                   </span>
                 </div>
@@ -675,18 +676,18 @@ export default function CheckoutPage() {
 
               {/* Delivery Info Cards */}
               <div className="mt-6 pt-4 border-t border-gray-200 space-y-3">
-                <div className="flex items-center gap-3 text-sm p-3 bg-green-50 rounded-xl">
-                  <FaTruck className="w-5 h-5 text-green-600" />
+                <div className="flex items-center gap-3 text-sm p-3 bg-canvas rounded-xl">
+                  <FaTruck className="w-5 h-5 text-ink" />
                   <div>
-                    <p className="font-semibold text-green-800">Free Delivery Available</p>
-                    <p className="text-xs text-green-600">Standard delivery is free on orders over £50</p>
+                    <p className="font-semibold text-ink">Free delivery available</p>
+                    <p className="text-xs text-gray-500">Standard delivery is free on orders over £50</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 text-sm p-3 bg-purple-50 rounded-xl">
                   <FaUndo className="w-5 h-5 text-purple-600" />
                   <div>
                     <p className="font-semibold text-purple-800">Easy Returns</p>
-                    <p className="text-xs text-purple-600">30-day return policy</p>
+                    <p className="text-xs text-gray-500">Simple, no-fuss returns</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 text-sm p-3 bg-blue-50 rounded-xl">

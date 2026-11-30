@@ -68,7 +68,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
-      <body className="font-sans antialiased bg-gray-50">
+      <body className="font-sans antialiased bg-white text-ink">
         <Providers>
           {children}
           <Toaster
