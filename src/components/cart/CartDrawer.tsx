@@ -147,7 +147,7 @@ export const CartDrawer: React.FC = () => {
                       <div className="text-sm text-gray-500 mt-1">
                         {Object.entries(item.selectedOptions).map(([key, value]) => (
                           <span key={key} className="mr-2">
-                            {key}: {value}
+                            {key ? `${key}: ` : ''}{value}
                           </span>
                         ))}
                       </div>

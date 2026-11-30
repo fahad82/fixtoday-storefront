@@ -615,7 +615,7 @@ export default function CheckoutPage() {
                       {item.selectedOptions && Object.keys(item.selectedOptions).length > 0 && (
                         <p className="text-xs text-gray-500 mb-2">
                           {Object.entries(item.selectedOptions).map(([key, value]) => (
-                            <span key={key} className="mr-2">{key}: {value}</span>
+                            <span key={key} className="mr-2">{key ? `${key}: ` : ''}{value}</span>
                           ))}
                         </p>
                       )}
@@ -679,7 +679,7 @@ export default function CheckoutPage() {
                   <FaTruck className="w-5 h-5 text-green-600" />
                   <div>
                     <p className="font-semibold text-green-800">Free Delivery Available</p>
-                    <p className="text-xs text-green-600">On orders over £50</p>
+                    <p className="text-xs text-green-600">Standard delivery is free on orders over £50</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 text-sm p-3 bg-purple-50 rounded-xl">
