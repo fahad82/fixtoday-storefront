@@ -169,7 +169,9 @@ export default function ProductDetailClient({
           main_image: selectedVariant.image || initialProduct.main_image,
         }),
       };
-      await addToCart(itemToAdd, quantity, selectedOptions, selectedVariant ? String(selectedVariant.id) : undefined);
+      // Options are identified by id; imported options without an id use their SKU.
+      const variantKey = selectedVariant?.id != null && selectedVariant.id !== '' ? String(selectedVariant.id) : selectedVariant?.sku || undefined;
+      await addToCart(itemToAdd, quantity, selectedOptions, variantKey);
       toast.success(`${quantity} item(s) added to cart!`, {
         icon: '🛒',
         duration: 3000,
