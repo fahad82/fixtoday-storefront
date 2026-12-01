@@ -185,7 +185,7 @@ const formatPrice = (price: number): string => {
           onToggle={() => toggleSection('category')}
           count={1}
         >
-          <div className="text-sm text-gray-600 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg px-4 py-2.5 border border-blue-100">
+          <div className="text-sm text-gray-600 bg-canvas rounded-lg px-4 py-2.5 border border-blue-100">
             <span className="font-medium text-gray-700">Selected:</span>{' '}
             <span className="text-blue-600 font-medium">{currentCategoryName}</span>
           </div>
@@ -394,7 +394,7 @@ const formatPrice = (price: number): string => {
       {/* Apply Button */}
       <button
         onClick={handleApplyFilters}
-        className="w-full mt-6 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-blue-200 transition-all active:scale-[0.98]"
+        className="w-full mt-6 py-3.5 bg-ink text-white rounded-xl font-medium hover:shadow-lg transition-all active:scale-[0.98]"
       >
         Apply Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
       </button>
@@ -466,7 +466,7 @@ const FilterChip: React.FC<FilterChipProps> = ({ label, selected, onClick }) => 
     onClick={onClick}
     className={`px-3.5 py-1.5 text-xs font-medium rounded-full border-2 transition-all ${
       selected
-        ? 'border-blue-600 bg-blue-50 text-blue-600 shadow-sm shadow-blue-100'
+        ? 'border-blue-600 bg-blue-50 text-blue-600 shadow-sm'
         : 'border-gray-200 hover:border-gray-300 text-gray-600 hover:text-gray-800 hover:bg-gray-50'
     }`}
   >

@@ -55,7 +55,7 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({ onCategorySelect
           <div className="flex space-x-5 overflow-hidden">
             {[...Array(8)].map((_, i) => (
               <div key={i} className="flex flex-col items-center space-y-2 flex-shrink-0 animate-pulse">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 rounded-2xl border border-gray-200"></div>
+                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-canvas rounded-full"></div>
                 <div className="h-2.5 w-14 bg-gray-100 rounded-full"></div>
               </div>
             ))}
@@ -65,15 +65,18 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({ onCategorySelect
     );
   }
 
+  // Nothing to choose between, so leave the strip out.
+  if (categories.length === 0) return null;
+
   return (
-    <div className="border-t border-b border-gray-100 bg-white">
-      <div className="container mx-auto px-3 sm:px-6 py-3">
+    <div className="border-b border-gray-100 bg-white">
+      <div className="container mx-auto px-3 sm:px-6 py-4">
         <div className="relative group/scroll">
           {/* Left Scroll Arrow */}
           {showLeftArrow && (
             <button
               onClick={() => scroll('left')}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 bg-white/95 backdrop-blur-sm shadow-md rounded-full flex items-center justify-center border border-gray-200 text-gray-700 hover:text-blue-600 hover:scale-110 transition-all duration-200"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 bg-white rounded-full flex items-center justify-center border border-gray-200 text-gray-600 hover:text-ink hover:border-ink transition-colors"
               aria-label="Scroll left"
             >
               <FaChevronLeft className="text-xs" />
@@ -84,29 +87,29 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({ onCategorySelect
           <div
             ref={scrollRef}
             onScroll={checkScroll}
-            className="flex items-center gap-4 sm:gap-6 overflow-x-auto scrollbar-none py-1 px-4 sm:px-6"
+            className="flex items-center gap-5 sm:gap-8 overflow-x-auto scrollbar-none py-1 px-4 sm:px-6"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {/* All Categories Option */}
             <button
               onClick={() => handleCategoryClick(null)}
-              className="flex flex-col items-center flex-shrink-0 group/item focus:outline-none transition-transform duration-200 hover:-translate-y-1 mx-1"
+              className="flex flex-col items-center flex-shrink-0 group/item focus:outline-none transition-transform duration-200 "
             >
               <div
-                className={`w-30 h-30 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center transition-all duration-200 ${
+                className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center transition-all duration-200 ${
                   !selectedCategory
-                    ? 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-200 ring-2 ring-blue-600 ring-offset-2'
-                    : 'bg-gray-50 text-gray-600 border border-gray-200/80 group-hover/item:border-blue-400 group-hover/item:bg-white group-hover/item:shadow-md'
+                    ? 'bg-ink text-white'
+                    : 'bg-canvas text-gray-600 group-hover/item:bg-gray-100'
                 }`}
               >
-                <HiSquares2X2 className="w-7 h-7 sm:w-8 sm:h-8" />
+                <HiSquares2X2 className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <span
-                className={`mt-2 text-[11px] sm:text-xs font-medium tracking-tight text-center truncate max-w-[72px] sm:max-w-[84px] leading-tight transition-colors ${
-                  !selectedCategory ? 'text-blue-600 font-semibold' : 'text-gray-700 group-hover/item:text-blue-600'
+                className={`mt-2 text-[11px] sm:text-xs tracking-wide text-center truncate max-w-[72px] sm:max-w-[84px] leading-tight transition-colors ${
+                  !selectedCategory ? 'text-ink font-semibold' : 'text-gray-500 group-hover/item:text-ink'
                 }`}
               >
-                All Categories
+                All
               </span>
             </button>
 
@@ -118,14 +121,14 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({ onCategorySelect
                 <button
                   key={category.id}
                   onClick={() => handleCategoryClick(category.id)}
-                  className="flex flex-col items-center flex-shrink-0 group/item focus:outline-none transition-transform duration-200 hover:-translate-y-1 mx-1"
+                  className="flex flex-col items-center flex-shrink-0 group/item focus:outline-none transition-transform duration-200 "
                 >
                   {/* Square Card Frame */}
                   <div
-                    className={`relative w-20 h-20 sm:w-20 sm:h-20 rounded-2xl p-2.5 bg-gray-50 flex items-center justify-center transition-all duration-200 overflow-hidden ${
+                    className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full p-2 bg-canvas flex items-center justify-center transition-all duration-200 overflow-hidden ${
                       isActive
-                        ? 'border-2 border-blue-600 bg-blue-50/20 ring-2 ring-blue-600/20 shadow-sm'
-                        : 'border border-gray-200/80 group-hover/item:border-blue-400 group-hover/item:bg-white group-hover/item:shadow-md'
+                        ? 'ring-1 ring-ink ring-offset-2'
+                        : 'group-hover/item:bg-gray-100'
                     }`}
                   >
                     {category.image ? (
@@ -135,11 +138,11 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({ onCategorySelect
                           alt={category.name}
                           fill
                           sizes="(max-width: 800px) 200px, 200px"
-                          className="object-contain p-1 filter drop-shadow-xs transition-transform duration-300 group-hover/item:scale-105"
+                          className="object-contain p-1 transition-transform duration-300 group-hover/item:scale-105"
                         />
                       </div>
                     ) : (
-                      <span className="text-gray-500 font-bold text-lg sm:text-xl">
+                      <span className="text-gray-500 font-medium text-base">
                         {category.name.charAt(0).toUpperCase()}
                       </span>
                     )}
@@ -147,8 +150,8 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({ onCategorySelect
 
                   {/* Label */}
                   <span
-                    className={`mt-2 text-[11px] sm:text-xs font-medium tracking-tight text-center truncate max-w-[72px] sm:max-w-[84px] leading-tight transition-colors ${
-                      isActive ? 'text-blue-600 font-semibold' : 'text-gray-700 group-hover/item:text-blue-600'
+                    className={`mt-2 text-[11px] sm:text-xs tracking-wide text-center truncate max-w-[72px] sm:max-w-[84px] leading-tight transition-colors ${
+                      isActive ? 'text-ink font-semibold' : 'text-gray-500 group-hover/item:text-ink'
                     }`}
                   >
                     {category.name}
@@ -162,7 +165,7 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({ onCategorySelect
           {showRightArrow && (
             <button
               onClick={() => scroll('right')}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 bg-white/95 backdrop-blur-sm shadow-md rounded-full flex items-center justify-center border border-gray-200 text-gray-700 hover:text-blue-600 hover:scale-110 transition-all duration-200"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 bg-white rounded-full flex items-center justify-center border border-gray-200 text-gray-600 hover:text-ink hover:border-ink transition-colors"
               aria-label="Scroll right"
             >
               <FaChevronRight className="text-xs" />

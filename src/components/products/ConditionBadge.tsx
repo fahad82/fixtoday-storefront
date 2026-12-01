@@ -16,9 +16,9 @@ export const GRADE_LABELS: Record<string, { label: string; text: string }> = {
 };
 
 const TONE: Record<ProductCondition, string> = {
-  new: 'bg-blue-600 text-white',
-  refurbished: 'bg-emerald-600 text-white',
-  used: 'bg-amber-500 text-white',
+  new: 'bg-ink text-white',
+  refurbished: 'bg-white text-ink border border-gray-200',
+  used: 'bg-white text-ink border border-gray-200',
 };
 
 type ConditionFields = Pick<Product, 'condition' | 'condition_grade' | 'battery_health' | 'warranty_months'>;
@@ -29,7 +29,7 @@ export function ConditionBadge({ product }: { product: Partial<ConditionFields> 
   if (condition === 'new') return null;
   const grade = product.condition_grade ? GRADE_LABELS[product.condition_grade]?.label : null;
   return (
-    <span className={`px-3 py-1 text-xs font-bold rounded-full shadow-lg ${TONE[condition]}`}>
+    <span className={`px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] rounded ${TONE[condition]}`}>
       {CONDITION_LABELS[condition]}{grade ? ` · ${grade}` : ''}
     </span>
   );
@@ -43,30 +43,30 @@ export function ConditionDetails({ product }: { product: Partial<ConditionFields
   if (condition === 'new' && !product.warranty_months) return null;
 
   return (
-    <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4 space-y-3">
+    <div className="rounded-xl border border-gray-200 bg-canvas p-4 space-y-3">
       <div className="flex items-center gap-2">
         <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full ${TONE[condition]}`}>{CONDITION_LABELS[condition]}</span>
         {grade && <span className="text-sm font-semibold text-gray-900">Grade: {grade.label}</span>}
       </div>
       <ul className="grid sm:grid-cols-2 gap-2 text-sm text-gray-700">
         {grade && (
-          <li className="flex gap-2"><FaStar className="text-emerald-600 mt-0.5 shrink-0" /><span>{grade.text}</span></li>
+          <li className="flex gap-2"><FaStar className="text-brass mt-0.5 shrink-0" /><span>{grade.text}</span></li>
         )}
         {product.battery_health != null && (
           <li className="flex gap-2">
-            <FaBatteryThreeQuarters className="text-emerald-600 mt-0.5 shrink-0" />
+            <FaBatteryThreeQuarters className="text-brass mt-0.5 shrink-0" />
             <span>Battery health {product.battery_health}%</span>
           </li>
         )}
         {condition !== 'new' && (
           <li className="flex gap-2">
-            <FaClipboardCheck className="text-emerald-600 mt-0.5 shrink-0" />
+            <FaClipboardCheck className="text-brass mt-0.5 shrink-0" />
             <span>Fully tested by our technicians and data wiped</span>
           </li>
         )}
         {warranty != null && warranty > 0 && (
           <li className="flex gap-2">
-            <FaShieldAlt className="text-emerald-600 mt-0.5 shrink-0" />
+            <FaShieldAlt className="text-brass mt-0.5 shrink-0" />
             <span>{warranty}-month warranty</span>
           </li>
         )}

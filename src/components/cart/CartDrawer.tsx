@@ -2,11 +2,12 @@
 
 "use client"; 
 
+import { FiShoppingBag } from 'react-icons/fi';
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCart } from '../../hooks/useCart';
-import { FaTrash, FaTimes, FaMinus, FaPlus, FaShoppingCart } from 'react-icons/fa';
+import { FaTrash, FaTimes, FaMinus, FaPlus } from 'react-icons/fa';
 import { CartItem } from '../../types';
 
 export const CartDrawer: React.FC = () => {
@@ -74,21 +75,20 @@ export const CartDrawer: React.FC = () => {
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-white sticky top-0 z-10">
           <div className="flex items-center space-x-2">
-            <FaShoppingCart className="text-blue-600" />
-            <h2 className="text-xl font-semibold text-gray-700">Your Cart ({totalItems})</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-ink">Your basket <span className="text-gray-400 font-normal">({totalItems})</span></h2>
           </div>
           <div className="flex items-center space-x-2">
             {cartItems.length > 0 && (
               <button
                 onClick={clearCart}
-                className="text-sm text-red-500 hover:text-red-700 transition-colors"
+                className="text-xs text-gray-500 hover:text-ink underline underline-offset-4 transition-colors"
               >
-                Clear All
+                Clear all
               </button>
             )}
             <button
               onClick={closeCart}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors text-red-500"
+              className="p-2 hover:bg-gray-100 rounded-full transition-colors text-ink"
               aria-label="Close cart"
             >
               <FaTimes className="text-xl" />
@@ -100,14 +100,14 @@ export const CartDrawer: React.FC = () => {
         <div className="flex-1 overflow-y-auto p-4 max-h-[calc(100vh-200px)]">
           {cartItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center py-12">
-              <div className="text-gray-300 text-6xl mb-4">🛒</div>
+              <FiShoppingBag className="mx-auto mb-4 text-4xl text-gray-300" strokeWidth={1.25} />
               <p className="text-xl font-semibold text-gray-600">Your cart is empty</p>
               <p className="text-gray-400 mt-2">Browse our products and add items you love!</p>
               <button
                 onClick={closeCart}
                 className="mt-6 px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
               >
-                Continue Shopping
+                Continue shopping
               </button>
             </div>
           ) : (
@@ -128,8 +128,8 @@ export const CartDrawer: React.FC = () => {
                         sizes="80px"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                        <span className="text-gray-400 text-xs">No img</span>
+                      <div className="w-full h-full flex items-center justify-center bg-canvas">
+                        <FiShoppingBag className="text-gray-300 text-xl" />
                       </div>
                     )}
                   </div>
@@ -172,11 +172,11 @@ export const CartDrawer: React.FC = () => {
                       </div>
                       <div className="flex items-center space-x-3">
                         <span className="font-bold text-blue-600">
-                          ${(item.price * item.quantity).toFixed(2)}
+                          £{(item.price * item.quantity).toFixed(2)}
                         </span>
                         <button
                           onClick={() => removeFromCart(item.id, item.selectedOptions)}
-                          className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-full transition-colors"
+                          className="p-2 text-gray-400 hover:text-ink hover:bg-gray-100 rounded-full transition-colors"
                           aria-label="Remove item"
                         >
                           <FaTrash className="text-sm" />
@@ -196,7 +196,7 @@ export const CartDrawer: React.FC = () => {
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Subtotal ({totalItems} items)</span>
-                <span className="font-bold">${totalPrice.toFixed(2)}</span>
+                <span className="font-bold">£{totalPrice.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Shipping</span>
@@ -204,7 +204,7 @@ export const CartDrawer: React.FC = () => {
               </div>
               <div className="border-t border-gray-200 pt-2 flex justify-between text-lg font-bold">
                 <span>Total</span>
-                <span className="text-blue-600">${totalPrice.toFixed(2)}</span>
+                <span className="text-ink">£{totalPrice.toFixed(2)}</span>
               </div>
             </div>
 
@@ -214,13 +214,13 @@ export const CartDrawer: React.FC = () => {
                 onClick={closeCart}
                 className="block w-full py-3 bg-blue-600 text-white text-center rounded-lg font-medium hover:bg-blue-700 transition-colors"
               >
-                Proceed to Checkout
+                Checkout securely
               </Link>
               <button
                 onClick={closeCart}
                 className="block w-full py-2 text-gray-600 hover:text-gray-800 transition-colors text-sm"
               >
-                Continue Shopping
+                Continue shopping
               </button>
             </div>
           </div>

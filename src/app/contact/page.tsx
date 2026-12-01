@@ -52,11 +52,11 @@ interface FormErrors {
 const subjectOptions = [
   { value: '', label: 'Select a topic...' },
   { value: 'general', label: 'General Enquiry' },
-  { value: 'student', label: '🎓 Student Discount' },
+  { value: 'student', label: 'Student discount' },
   { value: 'repairs', label: '🔧 Repairs & Servicing' },
   { value: 'trade-in', label: '🔄 Trade-In / Sell Your Device' },
   { value: 'business', label: '💼 Business & Bulk Orders' },
-  { value: 'order', label: '📦 Order & Delivery' },
+  { value: 'order', label: 'Order & delivery' },
   { value: 'warranty', label: '🛡️ Warranty & Returns' },
   { value: 'other', label: 'Other' },
 ];
@@ -168,7 +168,7 @@ export default function ContactPage() {
 
       <main className="min-h-screen bg-gray-50">
         {/* ─── Hero ─────────────────────────────────────────────────────────── */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600">
+        <div className="bg-ink">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
             <nav className="flex items-center space-x-2 text-xs text-blue-100 mb-4">
               <Link href="/" className="hover:text-white transition-colors">
@@ -209,7 +209,7 @@ export default function ContactPage() {
                 className="group bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:border-blue-200 hover:shadow-lg transition-all duration-200"
               >
                 <div className="flex items-start space-x-3">
-                  <div className="p-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex-shrink-0 group-hover:scale-110 transition-transform">
+                  <div className="p-2.5 bg-ink rounded-xl flex-shrink-0 group-hover:scale-110 transition-transform">
                     <card.icon className="text-white text-sm" />
                   </div>
                   <div className="min-w-0">
@@ -269,7 +269,7 @@ export default function ContactPage() {
                       </p>
                       <button
                         onClick={() => setIsSubmitted(false)}
-                        className="mt-5 inline-flex items-center space-x-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold rounded-xl hover:shadow-lg transition-all"
+                        className="mt-5 inline-flex items-center space-x-2 px-5 py-2.5 bg-ink text-white text-sm font-semibold rounded-xl hover:shadow-lg transition-all"
                       >
                         <span>Send Another Message</span>
                         <FaArrowRight className="text-xs" />
@@ -477,7 +477,7 @@ export default function ContactPage() {
                           className={`w-full sm:w-auto px-8 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center space-x-2 shadow-md ${
                             isSubmitting
                               ? 'bg-blue-400 text-white cursor-wait'
-                              : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:shadow-lg hover:scale-[1.02]'
+                              : 'bg-ink text-white hover:shadow-lg hover:scale-[1.02]'
                           }`}
                         >
                           {isSubmitting ? (
@@ -567,7 +567,7 @@ export default function ContactPage() {
               </div>
 
               {/* Student CTA */}
-              <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-5 text-white shadow-lg">
+              <div className="bg-ink rounded-2xl p-5 text-white shadow-lg">
                 <div className="flex items-center space-x-2 mb-2">
                   <FaGraduationCap className="text-2xl" />
                   <h3 className="text-sm font-bold uppercase tracking-wider">
