@@ -57,7 +57,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'Do you offer customer support?',
-    answer: 'Yes! Our dedicated customer support team is available 24/7 to assist you. Reach us via email at support@fixtoday.co.uk, call us at +44 (0) 123 456 7890, or use our live chat feature on the website.',
+    answer: 'Yes. Email us at support@fixtoday.co.uk or send a message from our contact page, and we will get back to you as soon as we can.',
     icon: FaHeadset,
     category: 'Support',
   },
@@ -195,7 +195,7 @@ export default function FAQSection() {
         {!showAll && faqItems.length > 6 && (
           <button
             onClick={() => setShowAll(true)}
-            className="inline-flex items-center space-x-2 px-6 py-2.5 bg-ink text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all duration-200"
+            className="inline-flex items-center space-x-2 px-6 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all duration-200"
           >
             <span>Show All FAQs</span>
             <FaChevronDown className="text-xs" />
@@ -211,7 +211,7 @@ export default function FAQSection() {
       </div>
 
       {/* Contact CTA */}
-      <div className="mt-10 bg-ink rounded-2xl p-6 sm:p-8">
+      <div className="mt-10 bg-blue-600 rounded-2xl p-6 sm:p-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center space-x-4">
             <div className="p-3 bg-white/15 rounded-2xl backdrop-blur-sm">
@@ -222,7 +222,7 @@ export default function FAQSection() {
                 Still have questions?
               </h3>
               <p className="text-sm text-blue-100">
-                Our support team is available 24/7 to assist you.
+                Our team is happy to help with orders, repairs and trade-ins.
               </p>
             </div>
           </div>

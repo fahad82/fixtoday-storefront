@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { FaCheckCircle, FaCopy, FaMapMarkerAlt, FaShippingFast, FaTools } from 'react-icons/fa';
 import Navbar from '../../../components/common/Navbar';
@@ -45,7 +46,26 @@ function Field({ label, error, hint, children }: { label: string; error?: string
 }
 
 export default function BookRepairPage() {
-  const [form, setForm] = useState<Form>(initial);
+  return (
+    <Suspense fallback={null}>
+      <BookRepair />
+    </Suspense>
+  );
+}
+
+// The repair picked from the price list, passed in the link (?service=...&device=...&repair=...).
+function chosenFrom(params: URLSearchParams | null) {
+  const service = params?.get('service');
+  if (!service || !/^[0-9a-f-]{36}$/i.test(service)) return null;
+  return { service, device: (params?.get('device') || '').slice(0, 150), repair: (params?.get('repair') || '').slice(0, 150) };
+}
+
+function BookRepair() {
+  const params = useSearchParams();
+  const [chosen] = useState(() => chosenFrom(params));
+  const [form, setForm] = useState<Form>(() =>
+    chosen ? { ...initial, reported_fault: `${chosen.repair} needed for my ${chosen.device}.` } : initial
+  );
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -83,6 +103,7 @@ export default function BookRepairPage() {
         serial_imei: optional(form.serial_imei),
         reported_fault: form.reported_fault.trim(),
         delivery_method: form.delivery_method,
+        service_id: chosen?.service,
         website: form.website,
       });
       setBooking(result);
@@ -98,7 +119,7 @@ export default function BookRepairPage() {
     <>
       <Navbar />
       <main className="min-h-screen bg-gray-50">
-        <section className="bg-ink text-white">
+        <section className="bg-blue-600 text-white">
           <div className="max-w-4xl mx-auto px-4 py-12">
             <div className="flex items-center gap-3 text-blue-100 text-sm font-semibold uppercase tracking-wider">
               <FaTools /> Repairs
@@ -135,7 +156,21 @@ export default function BookRepairPage() {
 
               <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
                 <h2 className="text-lg font-bold text-gray-900">Your device</h2>
-                <div className="grid md:grid-cols-3 gap-4">
+                {chosen ? (
+                  <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-blue-50 ring-1 ring-blue-100">
+                    <div>
+                      <p className="text-xs uppercase tracking-wider text-blue-700 font-semibold">Your repair</p>
+                      <p className="font-semibold text-ink">{chosen.repair}</p>
+                      <p className="text-sm text-gray-600">{chosen.device}</p>
+                    </div>
+                    <Link href="/repairs" className="text-sm font-semibold text-blue-700 underline">Change</Link>
+                  </div>
+                ) : (
+                  <p className="text-sm text-gray-600">
+                    Want to see the price first? <Link href="/repairs" className="text-blue-700 font-semibold underline">Check repair prices</Link>
+                  </p>
+                )}
+                <div className={`grid md:grid-cols-3 gap-4 ${chosen ? 'hidden' : ''}`}>
                   <Field label="Type">
                     <select className={inputClass} value={form.device_type} onChange={(e) => set('device_type', e.target.value)}>
                       {DEVICE_TYPES.map((d) => <option key={d}>{d}</option>)}

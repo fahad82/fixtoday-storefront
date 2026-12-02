@@ -17,7 +17,7 @@ export default function RefurbishedPage() {
     <>
       <Navbar />
       <main className="min-h-screen bg-gray-50">
-        <section className="bg-ink text-white">
+        <section className="bg-blue-600 text-white">
           <div className="max-w-7xl mx-auto px-4 py-12">
             <div className="flex items-center gap-3 text-emerald-100 text-sm font-semibold uppercase tracking-wider">
               <FaRecycle /> Refurbished &amp; used

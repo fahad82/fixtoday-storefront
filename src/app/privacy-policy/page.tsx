@@ -173,7 +173,7 @@ export default function PrivacyPolicyPage() {
 
       <main className="min-h-screen bg-gray-50">
         {/* Hero Section */}
-        <div className="bg-ink">
+        <div className="bg-blue-600">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
             {/* Breadcrumb */}
             <nav className="flex items-center space-x-2 text-xs text-blue-100 mb-4">
@@ -257,7 +257,7 @@ export default function PrivacyPolicyPage() {
                   className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 scroll-mt-24"
                 >
                   <div className="flex items-center space-x-3 mb-4">
-                    <div className="p-2 bg-ink rounded-xl">
+                    <div className="p-2 bg-blue-600 rounded-xl">
                       <section.icon className="text-white text-sm" />
                     </div>
                     <h2 className="text-lg font-bold text-gray-900">

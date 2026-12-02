@@ -16,7 +16,63 @@ export interface BookingRequest {
   serial_imei?: string;
   reported_fault: string;
   delivery_method: 'drop_off' | 'post';
+  service_id?: string; // the repair picked from the price list
   website?: string; // honeypot, always empty for people
+}
+
+// ---- Repair price list ----
+
+export type DeviceType = 'phone' | 'tablet' | 'laptop' | 'watch' | 'console' | 'other';
+
+export interface CatalogBrand {
+  device_type: DeviceType;
+  brand: string;
+  models: number;
+}
+
+export interface CatalogSummary {
+  device_types: Record<DeviceType, string>;
+  repair_types: Record<string, { label: string; summary: string }>;
+  brands: CatalogBrand[];
+}
+
+export interface CatalogDevice {
+  id: string;
+  device_type: DeviceType;
+  brand: string;
+  model: string;
+  slug: string;
+  image_url: string | null;
+  from_price_pence: number | null;
+  services: number;
+}
+
+export interface CatalogService {
+  id: string;
+  repair_type: string;
+  label: string;
+  tier: string;
+  summary: string;
+  includes: string[];
+  price_pence: number | null;
+  warranty_days: number | null;
+  duration_minutes: number | null;
+  image_url: string | null;
+}
+
+export interface CatalogDeviceDetail extends Omit<CatalogDevice, 'from_price_pence' | 'services'> {
+  services: CatalogService[];
+}
+
+export interface RepairPolicy {
+  default_warranty_days: number;
+  uncollected_days: number;
+  terms: string;
+  shop: { name: string; phone: string | null; email: string | null; address: string | null };
+}
+
+export interface WarrantyClaimResult extends BookingResult {
+  is_warranty_claim: boolean;
 }
 
 export interface BookingResult {
@@ -76,6 +132,28 @@ export const repairService = {
     return res.repair;
   },
 
+  async catalog(): Promise<CatalogSummary> {
+    const { success: _ok, ...rest } = await api.get<CatalogSummary & { success: boolean }>('/api/public/repair-catalog');
+    return rest;
+  },
+
+  async devices(params: { device_type?: DeviceType; brand?: string; q?: string }): Promise<CatalogDevice[]> {
+    const query = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString();
+    return (await api.get<{ devices: CatalogDevice[] }>(`/api/public/repair-catalog/devices${query ? `?${query}` : ''}`)).devices;
+  },
+
+  async device(slug: string): Promise<CatalogDeviceDetail> {
+    return (await api.get<{ device: CatalogDeviceDetail }>(`/api/public/repair-catalog/devices/${encodeURIComponent(slug)}`)).device;
+  },
+
+  async policy(): Promise<RepairPolicy> {
+    return (await api.get<{ policy: RepairPolicy }>('/api/public/repair-policy')).policy;
+  },
+
+  async warrantyClaim(body: { repair_number: string; tracking_code: string; issue: string; delivery_method: 'drop_off' | 'post' }): Promise<WarrantyClaimResult> {
+    return (await api.post<{ repair: WarrantyClaimResult }>('/api/public/repairs/warranty-claim', body)).repair;
+  },
+
   async respondToQuote(decision: 'approve' | 'decline', body: { repair_number: string; tracking_code: string; message?: string }): Promise<TrackedRepair> {
     const res = await api.post<{ success: boolean; repair: TrackedRepair }>(`/api/public/repairs/${decision}`, body);
     return res.repair;
@@ -96,3 +174,21 @@ export const formatDate = (iso: string | null | undefined, withTime = false) =>
         ...(withTime && { hour: '2-digit', minute: '2-digit' }),
       })
     : '—';
+
+/** "About 1 hour", "Same day", "2-3 days" from minutes. */
+export const formatDuration = (minutes: number | null | undefined) => {
+  if (!minutes) return 'We will confirm';
+  if (minutes < 60) return `About ${minutes} minutes`;
+  if (minutes <= 90) return 'About 1 hour';
+  if (minutes < 8 * 60) return `About ${Math.round(minutes / 60)} hours`;
+  if (minutes <= 24 * 60) return 'Next day';
+  return `${Math.round(minutes / (24 * 60))} working days`;
+};
+
+/** "90 days", "6 months", "1 year". */
+export const formatWarranty = (days: number | null | undefined) => {
+  if (!days) return 'No warranty';
+  if (days % 365 === 0) return days === 365 ? '1 year' : `${days / 365} years`;
+  if (days >= 60 && days % 30 === 0) return `${days / 30} months`;
+  return `${days} days`;
+};
