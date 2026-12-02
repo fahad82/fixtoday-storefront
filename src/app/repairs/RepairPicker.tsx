@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FiArrowRight, FiCheck, FiChevronLeft, FiClock, FiSearch, FiShield, FiTool } from 'react-icons/fi';
 import { DeviceArt, PictureOr, RepairArt } from '../../components/repairs/RepairArt';
+import { ReviewsSection } from '../../components/reviews/Reviews';
 import {
   CatalogDevice, CatalogSummary, DeviceType, formatMoney, repairErrorMessage, repairService,
 } from '../../services/repairService';
@@ -267,6 +268,17 @@ export default function RepairPicker() {
             Warranty & claims <FiArrowRight />
           </Link>
         </div>
+      </section>
+
+      <section className="bg-canvas border-t border-gray-100">
+        <ReviewsSection
+          className="max-w-7xl mx-auto px-5 sm:px-8 py-14"
+          heading="Repair reviews"
+          subheading="What customers say after collecting their device."
+          query={{ kind: 'repair', limit: 4 }}
+          write={{ kind: 'repair' }}
+          showSubject
+        />
       </section>
     </main>
   );

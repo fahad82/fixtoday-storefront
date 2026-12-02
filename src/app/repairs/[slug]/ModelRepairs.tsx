@@ -4,6 +4,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { FiArrowRight, FiCheck, FiChevronRight, FiClock, FiShield, FiTag } from 'react-icons/fi';
 import { DeviceArt, PictureOr, RepairArt } from '../../../components/repairs/RepairArt';
+import { ReviewsSection } from '../../../components/reviews/Reviews';
 import {
   CatalogDeviceDetail, CatalogService, formatDuration, formatMoney, formatWarranty,
 } from '../../../services/repairService';
@@ -194,6 +195,18 @@ export default function ModelRepairs({ device }: { device: CatalogDeviceDetail }
           </div>
         </section>
       )}
+
+      <section className="bg-canvas border-t border-gray-100">
+        <ReviewsSection
+          key={picked?.[0]?.repair_type || 'all'}
+          className="max-w-6xl mx-auto px-5 sm:px-8 py-12"
+          heading={picked ? `Reviews: ${picked[0].label}` : 'Repair reviews'}
+          subheading={picked ? 'What customers said about this repair.' : 'What customers say after collecting their device.'}
+          query={picked ? { kind: 'repair', repair_type: picked[0].repair_type, limit: 4 } : { kind: 'repair', limit: 4 }}
+          write={{ kind: 'repair' }}
+          showSubject
+        />
+      </section>
     </main>
   );
 }

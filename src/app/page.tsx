@@ -11,6 +11,7 @@ import ProductGrid from '../components/products/ProductGrid';
 import ProductFilters from '../components/products/ProductFilters';
 import CartDrawer from '../components/cart/CartDrawer';
 import { DeviceArt, RepairArt } from '../components/repairs/RepairArt';
+import { ReviewsSection } from '../components/reviews/Reviews';
 import { useProducts } from '../hooks/useProducts';
 import { useCategories } from '../hooks/useCategories';
 import { useFilters } from '../hooks/useFilters';
@@ -350,6 +351,15 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <ReviewsSection
+        className="container mx-auto px-5 sm:px-8 py-14"
+        heading="What customers say"
+        subheading="Real reviews from people who shopped or had a repair with us."
+        query={{ limit: 4 }}
+        showSubject
+        hideWhenEmpty
+      />
 
       <CartDrawer />
       <FAQSection />

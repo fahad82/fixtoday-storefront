@@ -25,6 +25,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/free-mode';
 import 'swiper/css/thumbs';
 import { ConditionDetails } from '@/components/products/ConditionBadge';
+import { ReviewsSection } from '@/components/reviews/Reviews';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&h=800&fit=crop';
 
@@ -698,6 +699,16 @@ const formatPrice = (price: number) => {
             </div>
           )}
         </div>
+
+        {/* Reviews */}
+        <ReviewsSection
+          key={initialProduct.id}
+          className="mt-10"
+          heading="Customer reviews"
+          subheading="From customers who bought this item from us."
+          query={{ product_id: initialProduct.id, limit: 4 }}
+          write={{ kind: 'product', productId: initialProduct.id }}
+        />
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
