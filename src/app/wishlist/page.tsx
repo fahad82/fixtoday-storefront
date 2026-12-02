@@ -108,7 +108,7 @@ export default function WishlistPage() {
             </p>
             <Link
               href="/"
-              className="inline-flex items-center space-x-2 px-8 py-3.5 bg-ink text-white rounded-xl font-medium hover:shadow-xl transition-all transform hover:scale-105"
+              className="inline-flex items-center space-x-2 px-8 py-3.5 bg-blue-600 text-white rounded-xl font-medium hover:shadow-xl transition-all transform hover:scale-105"
             >
               <FaArrowLeft className="text-sm" />
               <span>Start Shopping</span>
@@ -170,7 +170,7 @@ export default function WishlistPage() {
                 )}
                 <Link
                   href="/"
-                  className="flex items-center space-x-2 px-5 py-2.5 bg-ink text-white rounded-xl hover:shadow-lg transition-all text-sm font-medium"
+                  className="flex items-center space-x-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:shadow-lg transition-all text-sm font-medium"
                 >
                   <FaArrowLeft className="text-xs" />
                   <span>Continue Shopping</span>
@@ -250,7 +250,7 @@ export default function WishlistPage() {
                     <button
                       onClick={() => handleAddToCart(product)}
                       disabled={isAdding === item.id}
-                      className="absolute bottom-4 right-4 z-20 p-3 bg-ink text-white rounded-xl shadow-lg hover:shadow-xl transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50 disabled:cursor-wait transform hover:scale-105"
+                      className="absolute bottom-4 right-4 z-20 p-3 bg-blue-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all opacity-0 group-hover:opacity-100 disabled:opacity-50 disabled:cursor-wait transform hover:scale-105"
                       aria-label="Add to cart"
                     >
                       {isAdding === item.id ? (

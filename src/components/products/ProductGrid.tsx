@@ -66,7 +66,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
         </p>
         <Link
           href="/"
-          className="inline-block mt-6 px-7 py-3 bg-ink text-white rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-black transition-colors"
+          className="inline-block mt-6 px-7 py-3 bg-blue-600 text-white rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-blue-700 transition-colors"
         >
           View all products
         </Link>
@@ -87,7 +87,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
           <button
             onClick={onLoadMore}
             disabled={loading}
-            className="px-10 py-3.5 border border-ink text-ink rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-ink hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-10 py-3.5 border border-blue-600 text-blue-700 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] hover:bg-blue-600 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? 'Loading…' : 'Load more'}
           </button>

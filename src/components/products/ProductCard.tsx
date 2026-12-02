@@ -197,7 +197,7 @@ const formatPrice = (price: number): string => {
         <div className="absolute top-3 left-3 z-10 flex flex-col items-start gap-1.5">
           <ConditionBadge product={product} />
           {hasSale && discount > 0 && (
-            <span className="px-2 py-1 bg-ink text-white text-[10px] font-semibold uppercase tracking-[0.12em] rounded">
+            <span className="px-2 py-1 bg-orange-500 text-white text-[10px] font-semibold uppercase tracking-[0.12em] rounded">
               Save {discount}%
             </span>
           )}
@@ -217,7 +217,7 @@ const formatPrice = (price: number): string => {
             <button
               onClick={handleAddToCart}
               disabled={isAddingToCart}
-              className="w-full py-2.5 rounded-lg bg-ink text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-black transition-colors disabled:opacity-70"
+              className="w-full py-2.5 rounded-lg bg-blue-600 text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-blue-700 transition-colors disabled:opacity-70"
             >
               {isAddingToCart ? 'Adding…' : product.has_variants ? 'Choose options' : 'Add to basket'}
             </button>
@@ -269,7 +269,7 @@ const formatPrice = (price: number): string => {
           className={`md:hidden mt-3 w-full py-2.5 rounded-lg text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
             isOutOfStock
               ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-              : 'border border-ink text-ink active:bg-ink active:text-white'
+              : 'border border-blue-600 text-blue-700 active:bg-blue-600 active:text-white'
           }`}
         >
           {isOutOfStock ? 'Sold out' : isAddingToCart ? 'Adding…' : product.has_variants ? 'Choose options' : 'Add to basket'}

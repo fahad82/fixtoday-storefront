@@ -91,7 +91,7 @@ export default function Footer() {
             {/* Brand */}
             <div className="lg:col-span-5 space-y-6">
               <Link href="/" className="inline-flex items-baseline gap-1 text-xl font-semibold tracking-[0.28em]">
-                FIXTODAY<span className="text-brass">.</span>
+                FIX<span className="text-blue-400">TODAY</span><span className="text-brass">.</span>
               </Link>
               <p className="text-sm text-white/60 leading-relaxed max-w-sm">
                 New and refurbished laptops, phones and tablets, expert repairs and fair trade-in prices.

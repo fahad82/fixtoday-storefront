@@ -3,21 +3,18 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #0b0b0c;
-  --primary: #0b0b0c;
-  --primary-dark: #000000;
-  --primary-light: #3f3f46;
-  --accent: #a57c3b; /* warm brass, used sparingly */
-  --primary-gradient: linear-gradient(135deg, #0b0b0c 0%, #27272a 100%);
-  --secondary-gradient: linear-gradient(135deg, #a57c3b 0%, #c9a46a 100%);
+  --foreground: #0f172a;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #60a5fa;
+  --accent: #f97316;
+  --primary-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  --secondary-gradient: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
 }
 
 /*
- * Premium palette.
- * The shop's components were built with Tailwind's bright blue, indigo and purple.
- * Here those colour scales are remapped to a calm ink (near-black) scale, so every
- * button, link and badge takes the new look without touching each component.
- * Green (success), amber (warning) and red (sale/error) keep their meaning.
+ * FixToday palette: navy text, royal blue actions, warm orange highlights,
+ * plus soft colour tints for sections. Tailwind's own colour scales are left as they are.
  */
 @theme inline {
   --color-background: var(--background);
@@ -25,65 +22,21 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #0b0b0c;
-  --color-brass: #a57c3b;
-  --color-brass-light: #f6efe4;
-  --color-canvas: #f6f5f3;
-
-  --color-blue-50: #f6f5f3;
-  --color-blue-100: #ecebe8;
-  --color-blue-200: #dcdad5;
-  --color-blue-300: #bdbab3;
-  --color-blue-400: #8f8b83;
-  --color-blue-500: #52504b;
-  --color-blue-600: #18181b;
-  --color-blue-700: #0b0b0c;
-  --color-blue-800: #050506;
-  --color-blue-900: #000000;
-  --color-blue-950: #000000;
-
-  --color-indigo-50: #f6f5f3;
-  --color-indigo-100: #ecebe8;
-  --color-indigo-200: #dcdad5;
-  --color-indigo-300: #bdbab3;
-  --color-indigo-400: #8f8b83;
-  --color-indigo-500: #3f3f46;
-  --color-indigo-600: #27272a;
-  --color-indigo-700: #18181b;
-  --color-indigo-800: #0b0b0c;
-  --color-indigo-900: #000000;
-
-  --color-purple-50: #f6f5f3;
-  --color-purple-100: #ecebe8;
-  --color-purple-200: #dcdad5;
-  --color-purple-300: #bdbab3;
-  --color-purple-400: #8f8b83;
-  --color-purple-500: #3f3f46;
-  --color-purple-600: #27272a;
-  --color-purple-700: #18181b;
-  --color-purple-800: #0b0b0c;
-  --color-purple-900: #000000;
-
-  --color-violet-50: #f6f5f3;
-  --color-violet-100: #ecebe8;
-  --color-violet-500: #3f3f46;
-  --color-violet-600: #27272a;
-  --color-violet-700: #18181b;
-
-  --color-pink-50: #f6efe4;
-  --color-pink-100: #efe2cc;
-  --color-pink-500: #a57c3b;
-  --color-pink-600: #8a6630;
-
-  --color-gray-50: #f8f7f5;
-  --color-gray-100: #f1f0ed;
+  /* Navy for text and dark panels, royal blue for actions, warm orange for highlights. */
+  --color-ink: #0f172a;
+  --color-brand: #2563eb;
+  --color-brand-dark: #1d4ed8;
+  --color-brand-light: #eff6ff;
+  --color-brass: #f97316;
+  --color-brass-light: #fff7ed;
+  --color-canvas: #f8fafc;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  accent-color: #0b0b0c;
+  accent-color: #2563eb;
   font-feature-settings: "cv11", "ss01";
   letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
@@ -262,13 +215,13 @@ h1, h2, h3, .font-display {
 
 /* Selection Color */
 ::selection {
-  background: #0b0b0c;
+  background: #2563eb;
   color: white;
 }
 
 /* Focus Styles */
 *:focus-visible {
-  outline: 2px solid #0b0b0c;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
 

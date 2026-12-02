@@ -157,7 +157,7 @@ export default function CheckoutPage() {
           </div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
           <p className="text-gray-600 mb-6">Add some items to your cart before checking out</p>
-          <Link href="/" className="inline-flex items-center gap-2 px-6 py-3 bg-ink text-white rounded-xl font-semibold hover:shadow-lg transition-all">
+          <Link href="/" className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all">
             <FaArrowLeft className="w-4 h-4" />
             Continue Shopping
           </Link>
@@ -203,7 +203,7 @@ export default function CheckoutPage() {
                       <div className="flex flex-col items-center">
                         <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-base transition-all ${
                           step >= stepItem.number 
-                            ? 'bg-ink text-white shadow-lg' 
+                            ? 'bg-blue-600 text-white shadow-lg' 
                             : 'bg-gray-100 text-gray-500'
                         }`}>
                           {step > stepItem.number ? <FaCheckCircle className="w-5 h-5" /> : stepItem.number}
@@ -212,7 +212,7 @@ export default function CheckoutPage() {
                       </div>
                       {index < 2 && (
                         <div className={`flex-1 h-0.5 mx-4 transition-all ${
-                          step > stepItem.number ? 'bg-ink' : 'bg-gray-200'
+                          step > stepItem.number ? 'bg-blue-600' : 'bg-gray-200'
                         }`} />
                       )}
                     </div>
@@ -428,7 +428,7 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={() => handleNextStep(2)}
-                      className="w-full py-3 bg-ink text-white rounded-xl font-semibold text-base hover:shadow-lg hover:scale-[1.02] transition-all"
+                      className="w-full py-3 bg-blue-600 text-white rounded-xl font-semibold text-base hover:shadow-lg hover:scale-[1.02] transition-all"
                     >
                       Continue to Delivery →
                     </button>
@@ -506,7 +506,7 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={() => handleNextStep(3)}
-                      className="flex-1 py-3 bg-ink text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all"
+                      className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:shadow-lg hover:scale-[1.02] transition-all"
                     >
                       Continue to Payment →
                     </button>
@@ -560,7 +560,7 @@ export default function CheckoutPage() {
                     <button
                       type="submit"
                       disabled={isProcessing}
-                      className="flex-1 py-3 bg-ink text-white rounded-xl font-semibold text-base hover:shadow-lg hover:scale-[1.02] transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-semibold text-base hover:shadow-lg hover:scale-[1.02] transition-all disabled:opacity-70 disabled:cursor-not-allowed"
                     >
                       {isProcessing ? (
                         <div className="flex items-center justify-center gap-2">
@@ -668,7 +668,7 @@ export default function CheckoutPage() {
                 
                 <div className="flex justify-between items-center">
                   <span className="text-lg font-bold text-gray-900">Total</span>
-                  <span className="text-2xl font-bold bg-ink bg-clip-text text-transparent">
+                  <span className="text-2xl font-bold bg-blue-600 bg-clip-text text-transparent">
                     £{formatPrice(total)}
                   </span>
                 </div>

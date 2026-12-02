@@ -206,6 +206,11 @@ function RepairView({ repair: r, trackingCode, onUpdate }: { repair: TrackedRepa
               )}
             </div>
           )}
+          {r.status === 'released' && (
+            <Link href="/repairs/review" className="mt-3 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold">
+              Review your repair
+            </Link>
+          )}
         </section>
 
         <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">

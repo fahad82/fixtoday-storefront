@@ -325,7 +325,7 @@ function AddForm({ title, hint, onSubmit, error, children }: {
       </div>
       <div className="flex flex-col sm:flex-row gap-3">
         {children}
-        <button className="px-5 py-3 bg-gray-900 text-white rounded-xl font-semibold hover:bg-black whitespace-nowrap">Add</button>
+        <button className="px-5 py-3 bg-gray-900 text-white rounded-xl font-semibold hover:bg-blue-700 whitespace-nowrap">Add</button>
       </div>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     </form>
