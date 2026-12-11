@@ -25,6 +25,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/free-mode';
 import 'swiper/css/thumbs';
 import { ConditionDetails } from '@/components/products/ConditionBadge';
+import { ReviewsSection } from '@/components/reviews/Reviews';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&h=800&fit=crop';
 
@@ -289,7 +290,7 @@ const formatPrice = (price: number) => {
                 <button
                   onClick={handleAddToCart}
                   disabled={pricingAndStock.isOutOfStock || isAddingToCart}
-                  className="px-6 py-2 bg-ink text-white text-sm font-semibold rounded-lg hover:shadow-lg transform transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-6 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:shadow-lg transform transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isAddingToCart ? 'Adding...' : 'Add to Cart'}
                 </button>
@@ -351,7 +352,7 @@ const formatPrice = (price: number) => {
               {/* Badges */}
               <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
                 {pricingAndStock.hasSale && pricingAndStock.discount > 0 && (
-                  <div className="px-2 py-1 bg-ink text-white text-[10px] font-semibold tracking-[0.12em] rounded flex items-center">
+                  <div className="px-2 py-1 bg-blue-600 text-white text-[10px] font-semibold tracking-[0.12em] rounded flex items-center">
                     <span>SAVE {pricingAndStock.discount}%</span>
                   </div>
                 )}
@@ -580,7 +581,7 @@ const formatPrice = (price: number) => {
                         ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
                         : isAddingToCart
                         ? 'bg-blue-400 text-white cursor-wait'
-                        : 'bg-ink hover:shadow-lg hover:scale-[1.02] text-white'
+                        : 'bg-blue-600 hover:shadow-lg hover:scale-[1.02] text-white'
                     }`}
                   >
                     <FaShoppingCart className="text-sm" />
@@ -698,6 +699,16 @@ const formatPrice = (price: number) => {
             </div>
           )}
         </div>
+
+        {/* Reviews */}
+        <ReviewsSection
+          key={initialProduct.id}
+          className="mt-10"
+          heading="Customer reviews"
+          subheading="From customers who bought this item from us."
+          query={{ product_id: initialProduct.id, limit: 4 }}
+          write={{ kind: 'product', productId: initialProduct.id }}
+        />
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (

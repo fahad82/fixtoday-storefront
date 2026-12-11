@@ -1,32 +1,52 @@
 // src/components/products/ProductFilters.tsx
+// Category, brand, price and condition filters. Only filters the product API
+// actually applies are offered, so every choice changes the results.
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  FaChevronDown, FaChevronUp, FaTimes, FaFilter, 
-  FaSlidersH, FaCheck, FaStar, FaStarHalfAlt
-} from 'react-icons/fa';
+import React, { useState } from 'react';
+import { FiChevronDown, FiX } from 'react-icons/fi';
 import { FilterOptions, Category, Brand } from '../../types';
 
 interface ProductFiltersProps {
   filterOptions: FilterOptions;
   selectedCategory: string | null;
-  onApplyFilters: (filters: Record<string, any>) => void;
+  onApplyFilters: (filters: Record<string, string | number | undefined>) => void;
   onResetFilters: () => void;
-  currentFilters: Record<string, any>;
+  currentFilters: Record<string, string | number | undefined>;
   categories: Category[];
+  onCategorySelect?: (categoryId: string | null) => void;
   isMobile?: boolean;
   onClose?: () => void;
 }
 
-interface LocalFilters {
-  storage?: string;
-  ram?: string;
-  colors?: string;
-  rating?: number;
-  [key: string]: any;
+const PRICE_BANDS: { label: string; min?: number; max?: number }[] = [
+  { label: 'Under £100', max: 100 },
+  { label: '£100 to £300', min: 100, max: 300 },
+  { label: '£300 to £600', min: 300, max: 600 },
+  { label: 'Over £600', min: 600 },
+];
+
+const CONDITIONS = [
+  { value: 'new', label: 'New', tint: 'bg-blue-50 text-blue-700 ring-blue-200' },
+  { value: 'refurbished', label: 'Refurbished', tint: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+  { value: 'used', label: 'Used', tint: 'bg-amber-50 text-amber-700 ring-amber-200' },
+];
+
+function Section({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="border-t border-gray-100 py-4 first:border-t-0 first:pt-0">
+      <button onClick={() => setOpen(!open)} className="flex items-center justify-between w-full text-left" aria-expanded={open}>
+        <span className="text-sm font-semibold text-ink">{title}</span>
+        <FiChevronDown className={`text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && <div className="pt-3">{children}</div>}
+    </div>
+  );
 }
+
+const pill = (on: boolean) =>
+  `px-3 py-1.5 rounded-full text-xs font-medium ring-1 transition-colors ${on ? 'bg-blue-600 text-white ring-blue-600' : 'bg-white text-gray-700 ring-gray-200 hover:ring-blue-400'}`;
 
 export const ProductFilters: React.FC<ProductFiltersProps> = ({
   filterOptions,
@@ -35,443 +55,153 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
   onResetFilters,
   currentFilters,
   categories,
+  onCategorySelect,
   isMobile = false,
   onClose,
 }) => {
-  const [localFilters, setLocalFilters] = useState<LocalFilters>({});
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
-    category: true,
-    brand: true,
-    price: true,
-    storage: false,
-    ram: false,
-    color: false,
-    rating: false,
-  });
-  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<[number, number]>([
-    filterOptions.minPrice || 0,
-    filterOptions.maxPrice || 1000,
-  ]);
-  const [activeFilterCount, setActiveFilterCount] = useState(0);
+  // The parent remounts this panel (via key) when its filters change, so state starts in sync.
+  const [brand, setBrand] = useState<string | undefined>(currentFilters.brand_id as string | undefined);
+  const [min, setMin] = useState<string>(currentFilters.min_price != null ? String(currentFilters.min_price) : '');
+  const [max, setMax] = useState<string>(currentFilters.max_price != null ? String(currentFilters.max_price) : '');
+  const [conditions, setConditions] = useState<string[]>(currentFilters.condition ? String(currentFilters.condition).split(',') : []);
 
-  useEffect(() => {
-    setLocalFilters(currentFilters);
-    if (currentFilters.brand_id) {
-      setSelectedBrands([currentFilters.brand_id]);
-    }
-    if (currentFilters.min_price !== undefined && currentFilters.max_price !== undefined) {
-      setPriceRange([currentFilters.min_price, currentFilters.max_price]);
-    }
-
-    // Count active filters
-    let count = 0;
-    if (currentFilters.brand_id) count++;
-    if (currentFilters.min_price || currentFilters.max_price) count++;
-    if (currentFilters.storage) count++;
-    if (currentFilters.ram) count++;
-    if (currentFilters.colors) count++;
-    if (currentFilters.rating) count++;
-    setActiveFilterCount(count);
-  }, [currentFilters]);
-
-  const toggleSection = (section: string): void => {
-    setExpandedSections((prev) => ({
-      ...prev,
-      [section]: !prev[section]
-    }));
-  };
-
-  const handleBrandToggle = (brandId: string): void => {
-    setSelectedBrands((prev) => {
-      const newBrands = prev.includes(brandId)
-        ? prev.filter((id) => id !== brandId)
-        : [...prev, brandId];
-      return newBrands;
+  const apply = (next?: Partial<{ brand: string | undefined; min: string; max: string; conditions: string[] }>) => {
+    const b = next && 'brand' in next ? next.brand : brand;
+    const lo = next?.min ?? min;
+    const hi = next?.max ?? max;
+    const c = next?.conditions ?? conditions;
+    onApplyFilters({
+      brand_id: b || undefined,
+      min_price: lo !== '' ? Number(lo) : undefined,
+      max_price: hi !== '' ? Number(hi) : undefined,
+      condition: c.length ? c.join(',') : undefined,
     });
+    if (isMobile && onClose) onClose();
   };
 
-  const handleApplyFilters = (): void => {
-    const filters: Record<string, any> = {
-      brand_id: selectedBrands.length > 0 ? selectedBrands[0] : undefined,
-      min_price: priceRange[0],
-      max_price: priceRange[1],
-      ...localFilters,
-    };
-    onApplyFilters(filters);
-    if (isMobile && onClose) {
-      onClose();
-    }
+  const pickCategory = (id: string | null) => {
+    if (onCategorySelect) onCategorySelect(id);
+    else onApplyFilters({ category_id: id || undefined });
   };
 
-  const handleReset = (): void => {
-    setSelectedBrands([]);
-    setPriceRange([filterOptions.minPrice || 0, filterOptions.maxPrice || 1000]);
-    setLocalFilters({});
-    onResetFilters();
-    if (isMobile && onClose) {
-      onClose();
-    }
-  };
-
-const formatPrice = (price: number): string => {
-  return new Intl.NumberFormat('en-GB', {
-    style: 'currency',
-    currency: 'GBP',
-    minimumFractionDigits: 0,
-  }).format(price);
-};
-
-  const renderStars = (rating: number) => {
-    const stars = [];
-    for (let i = 0; i < 5; i++) {
-      if (i < Math.floor(rating)) {
-        stars.push(<FaStar key={i} className="text-yellow-400" />);
-      } else if (i < Math.ceil(rating) && rating % 1 >= 0.5) {
-        stars.push(<FaStarHalfAlt key={i} className="text-yellow-400" />);
-      } else {
-        stars.push(<FaStar key={i} className="text-gray-200" />);
-      }
-    }
-    return stars;
-  };
-
-  const currentCategoryName = selectedCategory
-    ? categories.find((c) => c.id === selectedCategory)?.name || 'All'
-    : 'All';
+  const activeCount = [brand, min || max ? 'price' : '', conditions.length ? 'c' : '', selectedCategory].filter(Boolean).length;
+  const topCategories = categories.filter((c) => !c.parent_id).slice(0, 12);
 
   return (
-    <div className={`bg-white rounded-xl shadow-sm border border-gray-100 p-6 ${
-      isMobile ? 'w-full' : 'sticky top-24'
-    }`}>
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-        <div className="flex items-center space-x-2">
-          <FaSlidersH className="text-gray-400" />
-          <h3 className="text-lg font-semibold text-gray-900">Filters</h3>
-          {activeFilterCount > 0 && (
-            <span className="px-2 py-0.5 bg-blue-100 text-blue-600 text-xs font-bold rounded-full">
-              {activeFilterCount}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center space-x-2">
-          {activeFilterCount > 0 && (
-            <button
-              onClick={handleReset}
-              className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center space-x-1"
-            >
-              <FaTimes className="text-[10px]" />
-              <span>Clear All</span>
-            </button>
+    <div className={`bg-white rounded-2xl ring-1 ring-gray-100 p-5 ${isMobile ? 'w-full' : 'lg:sticky lg:top-28'}`}>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-base font-bold text-ink">
+          Filters {activeCount > 0 && <span className="ml-1 px-2 py-0.5 rounded-full bg-orange-500 text-white text-[11px]">{activeCount}</span>}
+        </h3>
+        <div className="flex items-center gap-2">
+          {activeCount > 0 && (
+            <button onClick={onResetFilters} className="text-xs font-semibold text-blue-700 hover:underline">Clear all</button>
           )}
           {isMobile && onClose && (
-            <button
-              onClick={onClose}
-              className="p-1 hover:bg-gray-100 rounded-full transition-colors"
-            >
-              <FaTimes className="text-gray-400" />
-            </button>
+            <button onClick={onClose} className="p-1 rounded-full hover:bg-gray-100" aria-label="Close filters"><FiX /></button>
           )}
         </div>
       </div>
 
-      {/* Filter Sections */}
-      <div className="space-y-1">
-        {/* Category */}
-        <FilterSection
-          title="Category"
-          expanded={expandedSections.category}
-          onToggle={() => toggleSection('category')}
-          count={1}
-        >
-          <div className="text-sm text-gray-600 bg-canvas rounded-lg px-4 py-2.5 border border-blue-100">
-            <span className="font-medium text-gray-700">Selected:</span>{' '}
-            <span className="text-blue-600 font-medium">{currentCategoryName}</span>
+      {topCategories.length > 0 && (
+        <Section title="Category">
+          <div className="flex flex-wrap gap-2">
+            <button className={pill(!selectedCategory)} onClick={() => pickCategory(null)}>All</button>
+            {topCategories.map((c) => (
+              <button key={c.id} className={pill(selectedCategory === c.id)} onClick={() => pickCategory(c.id)}>{c.name}</button>
+            ))}
           </div>
-          {selectedCategory && (
-            <button
-              onClick={() => {
-                // Clear category selection
-                onApplyFilters({ ...currentFilters, category_id: undefined });
-              }}
-              className="mt-2 text-xs text-blue-600 hover:text-blue-700 font-medium"
-            >
-              Change category
-            </button>
-          )}
-        </FilterSection>
+        </Section>
+      )}
 
-        {/* Brands */}
-        {filterOptions.brands && filterOptions.brands.length > 0 && (
-          <FilterSection
-            title="Brands"
-            expanded={expandedSections.brand}
-            onToggle={() => toggleSection('brand')}
-            count={selectedBrands.length}
-          >
-            <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
-              {filterOptions.brands.map((brand: Brand) => (
-                <label
-                  key={brand.id}
-                  className="flex items-center space-x-3 cursor-pointer hover:bg-gray-50 rounded-lg px-3 py-2 transition-colors group"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedBrands.includes(brand.id)}
-                    onChange={() => handleBrandToggle(brand.id)}
-                    className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 focus:ring-2"
-                  />
-                  {brand.logo && (
-                    <img src={brand.logo} alt={brand.name} className="w-6 h-6 object-contain rounded" />
-                  )}
-                  <span className="text-sm text-gray-700 flex-1 group-hover:text-gray-900 transition-colors">
-                    {brand.name}
-                  </span>
-                  {selectedBrands.includes(brand.id) && (
-                    <FaCheck className="text-blue-600 text-xs" />
-                  )}
-                </label>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Price Range */}
-        <FilterSection
-          title="Price Range"
-          expanded={expandedSections.price}
-          onToggle={() => toggleSection('price')}
-        >
-          <div className="space-y-4">
-            <div className="flex items-center justify-between text-sm">
-              <span className="font-medium text-gray-700">{formatPrice(priceRange[0])}</span>
-              <span className="text-gray-300">—</span>
-              <span className="font-medium text-gray-700">{formatPrice(priceRange[1])}</span>
-            </div>
-            <div className="relative">
-              <input
-                type="range"
-                min={filterOptions.minPrice || 0}
-                max={filterOptions.maxPrice || 1000}
-                value={priceRange[1]}
-                onChange={(e) => setPriceRange([priceRange[0], parseInt(e.target.value)])}
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
-                style={{
-                  background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${(priceRange[1] / (filterOptions.maxPrice || 1000)) * 100}%, #e5e7eb ${(priceRange[1] / (filterOptions.maxPrice || 1000)) * 100}%, #e5e7eb 100%)`,
+      <Section title="Condition">
+        <div className="flex flex-wrap gap-2">
+          {CONDITIONS.map((c) => {
+            const on = conditions.includes(c.value);
+            return (
+              <button
+                key={c.value}
+                onClick={() => {
+                  const next = on ? conditions.filter((x) => x !== c.value) : [...conditions, c.value];
+                  setConditions(next);
+                  apply({ conditions: next });
                 }}
-              />
-            </div>
-            <div className="flex items-center space-x-3 text-gray-700">
-              <input
-                type="number"
-                value={priceRange[0]}
-                onChange={(e) => setPriceRange([parseInt(e.target.value) || 0, priceRange[1]])}
-                className="w-24 px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                min={filterOptions.minPrice || 0}
-              />
-              <span className="text-gray-400 text-sm">to</span>
-              <input
-                type="number"
-                value={priceRange[1]}
-                onChange={(e) => setPriceRange([priceRange[0], parseInt(e.target.value) || 0])}
-                className="w-24 px-3 py-1.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                max={filterOptions.maxPrice || 1000}
-              />
-            </div>
-          </div>
-        </FilterSection>
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold ring-1 ${on ? c.tint.replace('-50', '-100') + ' ring-2' : 'bg-white text-gray-700 ring-gray-200 hover:ring-gray-300'}`}
+                aria-pressed={on}
+              >
+                {c.label}
+              </button>
+            );
+          })}
+        </div>
+      </Section>
 
-        {/* Storage */}
-        {filterOptions.storageOptions && filterOptions.storageOptions.length > 0 && (
-          <FilterSection
-            title="Storage"
-            expanded={expandedSections.storage}
-            onToggle={() => toggleSection('storage')}
-          >
-            <div className="flex flex-wrap gap-2">
-              {filterOptions.storageOptions.map((option: string) => (
-                <FilterChip
-                  key={option}
-                  label={option}
-                  selected={localFilters.storage === option}
-                  onClick={() => {
-                    setLocalFilters((prev) => ({
-                      ...prev,
-                      storage: prev.storage === option ? undefined : option
-                    }));
-                  }}
-                />
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* RAM */}
-        {filterOptions.ramOptions && filterOptions.ramOptions.length > 0 && (
-          <FilterSection
-            title="RAM"
-            expanded={expandedSections.ram}
-            onToggle={() => toggleSection('ram')}
-          >
-            <div className="flex flex-wrap gap-2">
-              {filterOptions.ramOptions.map((option: string) => (
-                <FilterChip
-                  key={option}
-                  label={option}
-                  selected={localFilters.ram === option}
-                  onClick={() => {
-                    setLocalFilters((prev) => ({
-                      ...prev,
-                      ram: prev.ram === option ? undefined : option
-                    }));
-                  }}
-                />
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Colors */}
-        {filterOptions.colors && filterOptions.colors.length > 0 && (
-          <FilterSection
-            title="Colors"
-            expanded={expandedSections.color}
-            onToggle={() => toggleSection('color')}
-          >
-            <div className="flex flex-wrap gap-2">
-              {filterOptions.colors.map((color: string) => (
-                <FilterChip
-                  key={color}
-                  label={color}
-                  selected={localFilters.colors === color}
-                  onClick={() => {
-                    setLocalFilters((prev) => ({
-                      ...prev,
-                      colors: prev.colors === color ? undefined : color
-                    }));
-                  }}
-                />
-              ))}
-            </div>
-          </FilterSection>
-        )}
-
-        {/* Rating */}
-        {filterOptions.ratings && filterOptions.ratings.length > 0 && (
-          <FilterSection
-            title="Rating"
-            expanded={expandedSections.rating}
-            onToggle={() => toggleSection('rating')}
-          >
-            <div className="flex flex-wrap gap-2">
-              {filterOptions.ratings.map((rating: number) => (
+      {filterOptions.brands && filterOptions.brands.length > 0 && (
+        <Section title="Brand">
+          <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
+            {filterOptions.brands.map((b: Brand) => {
+              const on = brand === b.id;
+              return (
                 <button
-                  key={rating}
+                  key={b.id}
                   onClick={() => {
-                    setLocalFilters((prev) => ({
-                      ...prev,
-                      rating: prev.rating === rating ? undefined : rating
-                    }));
+                    const next = on ? undefined : b.id;
+                    setBrand(next);
+                    apply({ brand: next });
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-full border-2 transition-all flex items-center space-x-1 ${
-                    localFilters.rating === rating
-                      ? 'border-blue-600 bg-blue-50 text-blue-600'
-                      : 'border-gray-200 hover:border-gray-300 text-gray-600 hover:text-gray-800'
-                  }`}
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-left ${on ? 'bg-blue-50 text-blue-800 font-semibold' : 'text-gray-700 hover:bg-gray-50'}`}
+                  aria-pressed={on}
                 >
-                  <span className="flex items-center space-x-0.5">
-                    {renderStars(rating)}
+                  <span className={`w-4 h-4 rounded-full ring-1 flex items-center justify-center ${on ? 'ring-blue-600' : 'ring-gray-300'}`}>
+                    {on && <span className="w-2 h-2 rounded-full bg-blue-600" />}
                   </span>
-                  <span>& Up</span>
+                  {b.logo && <img src={b.logo} alt="" className="w-5 h-5 object-contain" />}
+                  {b.name}
                 </button>
-              ))}
-            </div>
-          </FilterSection>
-        )}
-      </div>
+              );
+            })}
+          </div>
+        </Section>
+      )}
 
-      {/* Apply Button */}
-      <button
-        onClick={handleApplyFilters}
-        className="w-full mt-6 py-3.5 bg-ink text-white rounded-xl font-medium hover:shadow-lg transition-all active:scale-[0.98]"
-      >
-        Apply Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
-      </button>
+      <Section title="Price">
+        <div className="flex flex-wrap gap-2 mb-3">
+          {PRICE_BANDS.map((band) => {
+            const on = min === (band.min != null ? String(band.min) : '') && max === (band.max != null ? String(band.max) : '');
+            return (
+              <button
+                key={band.label}
+                className={pill(on)}
+                onClick={() => {
+                  const lo = on ? '' : band.min != null ? String(band.min) : '';
+                  const hi = on ? '' : band.max != null ? String(band.max) : '';
+                  setMin(lo);
+                  setMax(hi);
+                  apply({ min: lo, max: hi });
+                }}
+              >
+                {band.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="relative flex-1">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">£</span>
+            <input type="number" min={0} inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value)} placeholder="Min"
+              className="w-full pl-7 pr-2 py-2 rounded-lg ring-1 ring-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </label>
+          <span className="text-gray-400 text-sm">to</span>
+          <label className="relative flex-1">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">£</span>
+            <input type="number" min={0} inputMode="numeric" value={max} onChange={(e) => setMax(e.target.value)} placeholder="Max"
+              className="w-full pl-7 pr-2 py-2 rounded-lg ring-1 ring-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </label>
+          <button onClick={() => apply()} className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Go</button>
+        </div>
+      </Section>
     </div>
   );
 };
-
-// Helper Components
-interface FilterSectionProps {
-  title: string;
-  expanded: boolean;
-  onToggle: () => void;
-  children: React.ReactNode;
-  count?: number;
-}
-
-const FilterSection: React.FC<FilterSectionProps> = ({
-  title,
-  expanded,
-  onToggle,
-  children,
-  count = 0,
-}) => (
-  <div className="border-t border-gray-100 py-3 first:border-t-0 first:pt-0">
-    <button
-      onClick={onToggle}
-      className="flex items-center justify-between w-full py-1 text-left group"
-    >
-      <div className="flex items-center space-x-2">
-        <span className="font-medium text-gray-700 group-hover:text-gray-900 transition-colors">
-          {title}
-        </span>
-        {count > 0 && (
-          <span className="px-1.5 py-0.5 bg-blue-100 text-blue-600 text-[10px] font-bold rounded-full">
-            {count}
-          </span>
-        )}
-      </div>
-      <div className="text-gray-400 group-hover:text-gray-600 transition-colors">
-        {expanded ? <FaChevronUp className="text-xs" /> : <FaChevronDown className="text-xs" />}
-      </div>
-    </button>
-    <AnimatePresence>
-      {expanded && (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="overflow-hidden"
-        >
-          <div className="pt-3">
-            {children}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  </div>
-);
-
-interface FilterChipProps {
-  label: string;
-  selected: boolean;
-  onClick: () => void;
-}
-
-const FilterChip: React.FC<FilterChipProps> = ({ label, selected, onClick }) => (
-  <button
-    onClick={onClick}
-    className={`px-3.5 py-1.5 text-xs font-medium rounded-full border-2 transition-all ${
-      selected
-        ? 'border-blue-600 bg-blue-50 text-blue-600 shadow-sm'
-        : 'border-gray-200 hover:border-gray-300 text-gray-600 hover:text-gray-800 hover:bg-gray-50'
-    }`}
-  >
-    {label}
-  </button>
-);
 
 export default ProductFilters;

@@ -18,7 +18,7 @@ const NAV_LINKS = [
   { href: '/', label: 'Shop' },
   { href: '/refurbished', label: 'Refurbished' },
   { href: '/trade-in', label: 'Sell Your Device' },
-  { href: '/repairs/book', label: 'Repairs' },
+  { href: '/repairs', label: 'Repairs' },
   { href: '/track-order', label: 'Track Order' },
 ];
 
@@ -26,9 +26,11 @@ const MOBILE_LINKS = [
   { href: '/', label: 'Shop all' },
   { href: '/refurbished', label: 'Refurbished & used' },
   { href: '/trade-in', label: 'Sell your device' },
+  { href: '/repairs', label: 'Repair prices' },
   { href: '/repairs/book', label: 'Book a repair' },
   { href: '/repairs/track', label: 'Track a repair' },
   { href: '/track-order', label: 'Track an order' },
+  { href: '/repairs/warranty', label: 'Warranty & claims' },
   { href: '/wishlist', label: 'Wishlist' },
 ];
 
@@ -94,7 +96,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onCategorySelect }) => {
 
             {/* Wordmark */}
             <Link href="/" className="flex items-baseline gap-1 shrink-0" aria-label="FixToday home">
-              <span className="text-[19px] md:text-[21px] font-semibold tracking-[0.18em] text-ink">FIXTODAY</span>
+              <span className="text-[19px] md:text-[21px] font-bold tracking-[0.14em] text-ink">FIX<span className="text-blue-600">TODAY</span></span>
               <span className="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-brass" />
             </Link>
 
@@ -105,11 +107,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onCategorySelect }) => {
                   key={link.href}
                   href={link.href}
                   className={`relative text-[13.5px] font-medium transition-colors py-2 ${
-                    isActive(link.href) ? 'text-ink' : 'text-zinc-500 hover:text-ink'
+                    isActive(link.href) ? 'text-blue-700' : 'text-zinc-600 hover:text-blue-700'
                   }`}
                 >
                   {link.label}
-                  {isActive(link.href) && <span className="absolute left-0 right-0 -bottom-[22px] h-[2px] bg-ink" />}
+                  {isActive(link.href) && <span className="absolute left-0 right-0 -bottom-[22px] h-[2px] bg-blue-600" />}
                 </Link>
               ))}
             </div>
@@ -146,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onCategorySelect }) => {
               <Link href="/wishlist" className="relative p-2.5 rounded-full text-ink hover:bg-zinc-100 transition" aria-label="Wishlist">
                 <FiHeart className="text-[19px]" />
                 {wishlistCount > 0 && (
-                  <span className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-ink text-white text-[10px] font-semibold flex items-center justify-center">
+                  <span className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-blue-600 text-white text-[10px] font-semibold flex items-center justify-center">
                     {wishlistCount}
                   </span>
                 )}
@@ -241,7 +243,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onCategorySelect }) => {
           </Link>
           <button
             onClick={() => { openCart(); setIsMobileMenuOpen(false); }}
-            className="flex items-center justify-center gap-2 w-full h-11 rounded-full bg-ink text-white text-sm font-medium"
+            className="flex items-center justify-center gap-2 w-full h-11 rounded-full bg-blue-600 text-white text-sm font-medium"
           >
             <FiShoppingBag /> Basket ({totalItems})
           </button>

@@ -16,7 +16,7 @@ export const GRADE_LABELS: Record<string, { label: string; text: string }> = {
 };
 
 const TONE: Record<ProductCondition, string> = {
-  new: 'bg-ink text-white',
+  new: 'bg-blue-600 text-white',
   refurbished: 'bg-white text-ink border border-gray-200',
   used: 'bg-white text-ink border border-gray-200',
 };

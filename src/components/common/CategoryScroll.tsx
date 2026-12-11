@@ -76,7 +76,7 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({ onCategorySelect
           {showLeftArrow && (
             <button
               onClick={() => scroll('left')}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 bg-white rounded-full flex items-center justify-center border border-gray-200 text-gray-600 hover:text-ink hover:border-ink transition-colors"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 bg-white rounded-full flex items-center justify-center border border-gray-200 text-gray-600 hover:text-ink hover:border-blue-600 transition-colors"
               aria-label="Scroll left"
             >
               <FaChevronLeft className="text-xs" />
@@ -98,7 +98,7 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({ onCategorySelect
               <div
                 className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center transition-all duration-200 ${
                   !selectedCategory
-                    ? 'bg-ink text-white'
+                    ? 'bg-blue-600 text-white'
                     : 'bg-canvas text-gray-600 group-hover/item:bg-gray-100'
                 }`}
               >
@@ -165,7 +165,7 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({ onCategorySelect
           {showRightArrow && (
             <button
               onClick={() => scroll('right')}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 bg-white rounded-full flex items-center justify-center border border-gray-200 text-gray-600 hover:text-ink hover:border-ink transition-colors"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 bg-white rounded-full flex items-center justify-center border border-gray-200 text-gray-600 hover:text-ink hover:border-blue-600 transition-colors"
               aria-label="Scroll right"
             >
               <FaChevronRight className="text-xs" />
